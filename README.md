@@ -19,7 +19,7 @@ pnpm dev
 
 推送到 `main` 后，[部署工作流](.github/workflows/deploy-pages.yml) 会自动构建并发布 `dist/`。线上地址为 <https://jachy-h.github.io/black-cat-studio/>，宣传页在根路径，工作台在 `/studio.html`。
 
-CI 中 Vite 使用 `/<仓库名>/` 作为 `base`，本地开发和 `pnpm build` 仍使用根路径。首次部署需要在仓库 Settings → Pages 将来源设为 GitHub Actions；工作流中的 `configure-pages` 会尝试自动启用。
+CI 中 Vite 使用 `/<仓库名>/` 作为 `base`，本地开发和 `pnpm build` 仍使用根路径。首次部署需要在仓库 Settings → Pages 将来源设为 GitHub Actions（`GITHUB_TOKEN` 没有创建 Pages 站点的权限，无法由工作流代办）。
 
 ## 工作区
 
