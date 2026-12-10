@@ -1,0 +1,356 @@
+{
+  "id": "rise-to-sit",
+  "name": "RiseToSit",
+  "category": "transition",
+  "duration": 760,
+  "loop": false,
+  "startPose": "lie",
+  "endPose": "sit",
+  "layer": 1,
+  "blend": "replace",
+  "weight": 1,
+  "priority": 0,
+  "interrupt": "immediate",
+  "interruptAt": [],
+  "events": [],
+  "tracks": [
+    {
+      "part": "Body",
+      "channel": "path",
+      "keys": [
+        {
+          "time": 0,
+          "value": "M 26 113 C 27 94 40 82 58 79 C 68 77 78 80 89 86 C 102 88 114 91 117 102 C 123 114 126 123 119 130 C 105 139 76 143 59 143 C 45 142 34 140 28 135 C 23 128 24 120 26 113 Z",
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": "M 37 117 C 36 101 46 88 62 78 C 70 73 75 67 83 66 C 98 65 106 71 106 83 C 105 92 110 107 111 121 C 116 136 99 142 78 142 C 58 142 44 141 38 135 C 34 129 35 124 37 117 Z",
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "Tail",
+      "channel": "controlPoints",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            [
+              56,
+              132
+            ],
+            [
+              36,
+              132
+            ],
+            [
+              2,
+              132
+            ],
+            [
+              -1,
+              131
+            ]
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": [
+            [
+              44,
+              131
+            ],
+            [
+              16,
+              139
+            ],
+            [
+              -3,
+              112
+            ],
+            [
+              8,
+              98
+            ]
+          ],
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "HindLegFar",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            -10,
+            7
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": [
+            26,
+            4
+          ],
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "HindLegFar",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": -19,
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": -27,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "HindLegFar",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            0.73
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": [
+            0.8,
+            0.72
+          ],
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "FrontLegFar",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            11,
+            21
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": [
+            -16,
+            2
+          ],
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "FrontLegFar",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": -48,
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": 3,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "FrontLegFar",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0.9,
+            0.62
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": [
+            1,
+            0.98
+          ],
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "HindLegNear",
+      "channel": "path",
+      "keys": [
+        {
+          "time": 0,
+          "value": "M 44.0 106.0 C 47.0 99.0 57.0 98.0 63.0 103.0 C 68.0 109.0 65.0 117.0 62.0 123.0 C 59.0 128.0 58.0 132.0 59.0 137.0 C 60.0 141.0 55.0 143.0 50.0 142.0 C 46.0 143.0 43.0 139.0 42.0 135.0 C 40.0 129.0 41.0 117.0 42.0 112.0 C 42.0 109.0 43.0 108.0 44.0 106.0 Z",
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": "M 48 102 C 58 96 70 100 73 111 C 78 117 77 127 72 131 C 75 132 80 134 79 138 C 78 142 67 143 60 142 C 49 142 41 140 38 135 C 34 130 34 122 38 115 C 41 108 43 105 48 102 Z",
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "HindLegNear",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            14
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "HindLegNear",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": -27,
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": 0,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "HindLegNear",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            1.04,
+            0.57
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "FrontLegNear",
+      "channel": "path",
+      "keys": [
+        {
+          "time": 0,
+          "value": "M 77 126 C 86 123 98 126 111 128 C 126 128 140 128 147 131 C 152 133 155 136 152 140 C 151 143 143 143 136 143 C 121 143 106 143 95 143 C 88 143 80 141 77 139 C 73 136 73 129 77 126 Z",
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": "M 84 94 C 87 87 98 87 102 97 C 106 106 103 117 106 126 C 106 130 109 133 108 137 C 108 141 104 144 98 144 C 92 144 88 141 86 136 C 82 128 81 119 81 111 C 80 104 81 99 84 94 Z",
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "Head",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            -4,
+            38
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": [
+            -6,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "Head",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": 3,
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": -3,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "Head",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            0.95
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 760,
+          "value": [
+            1.04,
+            1.04
+          ],
+          "ease": "inOut"
+        }
+      ]
+    }
+  ]
+}

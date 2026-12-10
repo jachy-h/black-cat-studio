@@ -1,0 +1,135 @@
+{
+  "id": "sleepy",
+  "name": "Sleepy",
+  "category": "expression",
+  "duration": 1800,
+  "loop": true,
+  "startPose": "stand",
+  "endPose": "stand",
+  "layer": 3,
+  "blend": "replace",
+  "weight": 1,
+  "priority": 10,
+  "interrupt": "immediate",
+  "interruptAt": [],
+  "events": [],
+  "tracks": [
+    {
+      "part": "EyeLeft",
+      "channel": "path",
+      "keys": [
+        {
+          "time": 0,
+          "value": "M 109 53 C 112 54 117 58 121 57 C 125 57 127 54 128 53 C 126 58 122 60 118 59 C 113 58 109 56 108 54 C 107.7 53 108.4 52.6 109 53 Z",
+          "ease": "step"
+        }
+      ]
+    },
+    {
+      "part": "PupilLeft",
+      "channel": "opacity",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0,
+          "ease": "step"
+        }
+      ]
+    },
+    {
+      "part": "EyeHighlights",
+      "channel": "opacity",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0,
+          "ease": "step"
+        }
+      ]
+    },
+    {
+      "part": "EyeRight",
+      "channel": "path",
+      "keys": [
+        {
+          "time": 0,
+          "value": "M 136.7 48 C 138 50 140 53 142 52 C 145 52 147 49 148 48 C 147 52 145 55 142.2 54.4 C 139.8 54 137.5 52 136.5 50 C 136 49 136 48 136.7 48 Z",
+          "ease": "step"
+        }
+      ]
+    },
+    {
+      "part": "PupilRight",
+      "channel": "opacity",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0,
+          "ease": "step"
+        }
+      ]
+    },
+    {
+      "part": "EyeHighlightRight",
+      "channel": "opacity",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0,
+          "ease": "step"
+        }
+      ]
+    },
+    {
+      "part": "Head",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": 2,
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": 2,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "EarLeft",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": 3,
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": 3,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "EarRight",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": -3,
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": -3,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    }
+  ]
+}

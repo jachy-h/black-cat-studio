@@ -1,0 +1,102 @@
+{
+  "id": "sit-idle",
+  "name": "SitIdle",
+  "category": "loop",
+  "duration": 2500,
+  "loop": true,
+  "startPose": "sit",
+  "endPose": "sit",
+  "layer": 1,
+  "blend": "replace",
+  "weight": 1,
+  "priority": 0,
+  "interrupt": "immediate",
+  "interruptAt": [],
+  "events": [],
+  "tracks": [
+    {
+      "part": "Body",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1250,
+          "value": [
+            1.0053333333333334,
+            1.016
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 2500,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "Head",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1250,
+          "value": [
+            0,
+            -0.85
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 2500,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "Tail",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0,
+          "ease": "inOut"
+        },
+        {
+          "time": 1250,
+          "value": 2.2,
+          "ease": "inOut"
+        },
+        {
+          "time": 2500,
+          "value": 0,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    }
+  ]
+}

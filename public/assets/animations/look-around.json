@@ -1,0 +1,155 @@
+{
+  "id": "look-around",
+  "name": "LookAround",
+  "category": "local",
+  "duration": 1800,
+  "loop": false,
+  "startPose": "stand",
+  "endPose": "stand",
+  "layer": 2,
+  "blend": "replace",
+  "weight": 1,
+  "priority": 0,
+  "interrupt": "immediate",
+  "interruptAt": [],
+  "events": [],
+  "tracks": [
+    {
+      "part": "PupilLeft",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 360,
+          "value": [
+            -4,
+            -1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 780,
+          "value": [
+            -4,
+            -1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1020,
+          "value": [
+            1,
+            -1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1460,
+          "value": [
+            1,
+            -1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "PupilRight",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 360,
+          "value": [
+            -4,
+            -1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 780,
+          "value": [
+            -4,
+            -1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1020,
+          "value": [
+            1,
+            -1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1460,
+          "value": [
+            1,
+            -1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "Head",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0,
+          "ease": "inOut"
+        },
+        {
+          "time": 470,
+          "value": 4,
+          "ease": "inOut"
+        },
+        {
+          "time": 1060,
+          "value": -4,
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": 0,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    }
+  ]
+}

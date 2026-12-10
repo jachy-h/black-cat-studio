@@ -1,0 +1,102 @@
+{
+  "id": "run",
+  "name": "奔跑",
+  "parts": {
+    "Root": {
+      "position": [
+        -4,
+        -1
+      ]
+    },
+    "Body": {
+      "path": "M 37 102 C 42 90 54 86 73 83 C 87 81 101 76 114 74 C 130 71 138 78 137 90 C 137 100 133 112 126 118 C 110 121 95 123 75 125 C 56 128 47 127 39 122 C 34 117 34 110 37 102 Z",
+      "scale": [
+        0.98,
+        1
+      ]
+    },
+    "Head": {
+      "position": [
+        10,
+        1
+      ],
+      "rotation": 4
+    },
+    "Tail": {
+      "controlPoints": [
+        [
+          47,
+          106
+        ],
+        [
+          22,
+          121
+        ],
+        [
+          -7,
+          103
+        ],
+        [
+          -15,
+          101
+        ]
+      ]
+    },
+    "Dust": {
+      "position": [
+        14,
+        -3
+      ],
+      "visibility": true,
+      "opacity": 0.14,
+      "scale": [
+        0.65,
+        0.6
+      ]
+    },
+    "FrontLegNear": {
+      "position": [
+        8.5,
+        5
+      ],
+      "rotation": -16.625,
+      "scale": [
+        0.94,
+        0.597
+      ]
+    },
+    "FrontLegFar": {
+      "position": [
+        5.3,
+        2
+      ],
+      "rotation": -41.96,
+      "scale": [
+        0.86,
+        0.717
+      ]
+    },
+    "HindLegNear": {
+      "position": [
+        -4.28,
+        1
+      ],
+      "rotation": -30.654,
+      "scale": [
+        0.94,
+        1.109
+      ]
+    },
+    "HindLegFar": {
+      "position": [
+        -1.54,
+        -2
+      ],
+      "rotation": 43.918,
+      "scale": [
+        0.86,
+        1.377
+      ]
+    }
+  }
+}

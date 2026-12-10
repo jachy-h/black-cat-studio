@@ -1,0 +1,359 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="320" height="260"><metadata id="black-cat-rig">{
+  "id": "black-cat",
+  "width": 320,
+  "height": 260,
+  "anchor": [
+    160,
+    207
+  ],
+  "offset": [
+    63,
+    65
+  ],
+  "parts": [
+    {
+      "id": "Root",
+      "z": 0,
+      "pivot": [
+        97,
+        142
+      ]
+    },
+    {
+      "id": "Body",
+      "z": 30,
+      "pivot": [
+        84,
+        116
+      ],
+      "parent": "Root",
+      "path": "M 44 102 C 47 88 57 84 75 79 C 83 77 84 67 98 67 C 111 67 129 67 129 79 C 128 89 125 103 123 112 C 107 117 80 124 65 123 C 52 124 45 122 43 117 C 41 112 42 106 44 102 Z",
+      "fill": "#151513"
+    },
+    {
+      "id": "Tail",
+      "z": 5,
+      "pivot": [
+        35,
+        107
+      ],
+      "controlPoints": [
+        [
+          47,
+          108
+        ],
+        [
+          16,
+          112
+        ],
+        [
+          -6,
+          76
+        ],
+        [
+          26,
+          62
+        ]
+      ],
+      "parent": "Body",
+      "stroke": "#1e1e1c",
+      "strokeWidth": 0.7,
+      "fill": "#151513"
+    },
+    {
+      "id": "HindLegFar",
+      "z": 10,
+      "pivot": [
+        63,
+        109
+      ],
+      "parent": "Root",
+      "path": "M 61.0 104.0 C 65.0 101.0 74.0 103.0 79.0 110.0 C 79.0 119.0 71.0 128.0 71.0 132.0 C 71.0 134.0 74.0 134.0 73.0 138.0 C 72.0 141.0 66.0 141.0 62.0 140.0 C 57.0 137.0 55.0 133.0 54.0 126.0 C 53.0 119.0 55.0 110.0 61.0 104.0 Z",
+      "fill": "#111110"
+    },
+    {
+      "id": "FrontLegFar",
+      "z": 11,
+      "pivot": [
+        113,
+        100
+      ],
+      "parent": "Root",
+      "path": "M 106 89 C 111 86 122 87 126 94 C 125 106 122 123 121 132 C 121 135 125 138 121 140 C 118 143 111 141 109 139 C 105 135 105 127 104 122 C 102 113 103 98 106 89 Z",
+      "fill": "#111110"
+    },
+    {
+      "id": "HindLegNear",
+      "z": 29,
+      "pivot": [
+        53,
+        109
+      ],
+      "parent": "Root",
+      "path": "M 44.0 106.0 C 47.0 99.0 57.0 98.0 63.0 103.0 C 68.0 109.0 65.0 117.0 62.0 123.0 C 59.0 128.0 58.0 132.0 59.0 137.0 C 60.0 141.0 55.0 143.0 50.0 142.0 C 46.0 143.0 43.0 139.0 42.0 135.0 C 40.0 129.0 41.0 117.0 42.0 112.0 C 42.0 109.0 43.0 108.0 44.0 106.0 Z",
+      "fill": "#151513",
+      "stroke": "#1e1e1c",
+      "strokeWidth": 0.6
+    },
+    {
+      "id": "FrontLegNear",
+      "z": 31,
+      "pivot": [
+        100,
+        101
+      ],
+      "parent": "Root",
+      "path": "M 96 92 C 101 87 111 89 113 96 C 115 104 112 113 110 121 C 109 127 109 133 111 136 C 112 140 107 143 103 143 C 98 143 95 141 94 138 C 92 131 90 115 91 106 C 91 99 93 95 96 92 Z",
+      "fill": "#151513",
+      "stroke": "#20201d",
+      "strokeWidth": 0.5
+    },
+    {
+      "id": "Head",
+      "z": 40,
+      "pivot": [
+        98,
+        81
+      ],
+      "parent": "Body",
+      "path": "M 80 48 C 84 34 94 24 106 24 C 119 22 135 28 143 36 C 151 46 155 56 152 65 C 150 78 142 82 129 86 C 112 90 92 88 82 80 C 75 74 77 66 78 60 C 79 55 79 52 80 48 Z",
+      "fill": "#151513"
+    },
+    {
+      "id": "EarLeft",
+      "z": 38,
+      "pivot": [
+        94,
+        35
+      ],
+      "parent": "Head",
+      "path": "M 81 49 C 84 37 82 22 85 13 C 86 7 89 8 93 10 C 98 12 106 17 112 25 C 116 33 113 41 108 46 C 99 50 90 50 81 49 Z",
+      "fill": "#151513"
+    },
+    {
+      "id": "EarRight",
+      "z": 39,
+      "pivot": [
+        124,
+        33
+      ],
+      "parent": "Head",
+      "path": "M 104 34 C 111 28 114 15 119 10 C 123 3 127 10 131 17 C 135 23 136 30 138 39 C 130 43 114 41 104 34 Z",
+      "fill": "#151513"
+    },
+    {
+      "id": "EyeLeft",
+      "z": 45,
+      "pivot": [
+        118,
+        53
+      ],
+      "parent": "Head",
+      "path": "M 109.0 45.0 C 113.0 40.0 119.0 40.0 123.0 43.0 C 128.0 46.0 130.0 53.0 128.0 59.0 C 126.0 64.0 121.0 66.0 116.0 64.0 C 109.0 63.0 106.0 56.0 108.0 49.0 C 108.0 47.0 108.0 46.0 109.0 45.0 Z",
+      "fill": "#ffda5b"
+    },
+    {
+      "id": "EyeRight",
+      "z": 46,
+      "pivot": [
+        142.08,
+        48
+      ],
+      "parent": "Head",
+      "path": "M 136.64 39.0 C 138.68 34.0 141.4 34.0 144.12 38.0 C 146.84 41.0 148.88 48.0 148.88 53.0 C 149.56 59.0 146.84 63.0 144.12 62.0 C 140.72 61.0 138.68 57.0 137.32 51.0 C 135.96 46.0 135.28 43.0 136.64 39.0 Z",
+      "fill": "#ffda5b"
+    },
+    {
+      "id": "PupilLeft",
+      "z": 47,
+      "pivot": [
+        123,
+        53
+      ],
+      "clip": "EyeLeft",
+      "parent": "EyeLeft",
+      "path": "M 122.0 45.0 C 127.0 43.0 129.0 47.0 129.0 53.0 C 130.0 58.0 127.0 62.0 123.0 62.0 C 119.0 61.0 117.0 57.0 118.0 52.0 C 118.0 49.0 119.0 47.0 122.0 45.0 Z",
+      "fill": "#0b0b0a"
+    },
+    {
+      "id": "PupilRight",
+      "z": 48,
+      "pivot": [
+        145.48,
+        48
+      ],
+      "clip": "EyeRight",
+      "parent": "EyeRight",
+      "path": "M 142.76 40.0 C 145.48 37.0 148.2 40.0 148.88 45.0 C 150.24 51.0 148.88 58.0 146.84 58.0 C 144.12 59.0 142.08 54.0 142.08 49.0 C 141.4 46.0 142.08 42.0 142.76 40.0 Z",
+      "fill": "#0b0b0a"
+    },
+    {
+      "id": "EyeHighlights",
+      "z": 50,
+      "pivot": [
+        125,
+        46
+      ],
+      "clip": "EyeLeft",
+      "parent": "PupilLeft",
+      "path": "M 125.0 44.6 C 127.7 44.6 127.6 48.0 125.3 48.0 C 123.4 48.0 123.1 45.0 125.0 44.6 Z",
+      "fill": "#fff8db"
+    },
+    {
+      "id": "EyeHighlightRight",
+      "z": 51,
+      "pivot": [
+        144.8,
+        40
+      ],
+      "clip": "EyeRight",
+      "parent": "PupilRight",
+      "path": "M 144.39 38.8 C 145.68 38.2 146.3 41.3 145.14 41.7 C 144.05 42.0 143.58 39.4 144.39 38.8 Z",
+      "fill": "#fff8db"
+    },
+    {
+      "id": "Effects",
+      "z": 1,
+      "pivot": [
+        84,
+        119
+      ],
+      "parent": "Root"
+    },
+    {
+      "id": "Whirl",
+      "z": 19,
+      "pivot": [
+        88,
+        120
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 25 126 C 22 115 36 105 55 98 C 77 89 116 82 141 88 C 166 94 153 115 128 132 C 103 149 69 156 51 148 C 35 141 50 121 72 111 C 55 124 48 138 60 141 C 81 146 111 134 131 118 C 148 104 148 95 134 95 C 108 92 77 101 53 111 C 38 118 28 129 31 136 C 27 134 25 130 25 126 Z M 47 145 C 62 166 118 151 147 124 C 138 141 109 157 77 159 C 62 160 49 156 47 145 Z M 45 142 C 31 145 25 140 22 135 C 24 147 38 151 45 142 Z",
+      "fill": "#151513"
+    },
+    {
+      "id": "WhirlStreak",
+      "z": 18,
+      "pivot": [
+        88,
+        120
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 29 135 C 39 112 80 97 115 92 C 83 94 42 103 29 128 C 27 132 29 135 29 135 Z M 53 142 C 44 136 52 125 67 116 C 57 126 55 132 58 135 C 62 141 75 143 87 139 C 73 146 61 147 53 142 Z M 123 132 C 138 120 146 113 149 107 C 151 114 144 123 123 132 Z",
+      "fill": "#30302b"
+    },
+    {
+      "id": "SpeedLines",
+      "z": 8,
+      "pivot": [
+        25,
+        132
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M -16 148 Q 9 140 19 144 Q 25 147 -16 148 Z M -4 156 Q 13 149 23 150 Q 28 154 -4 156 Z M 192 49 Q 205 53 201 66 Q 199 56 192 49 Z M 199 46 Q 211 52 207 63 Q 205 54 199 46 Z",
+      "fill": "#151513"
+    },
+    {
+      "id": "Dust",
+      "z": 9,
+      "pivot": [
+        19,
+        139
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 12 128 C 18 124 24 130 23 133 C 21 136 10 132 12 128 Z M -1 137 C 2 133 9 135 10 138 C 11 142 0 143 -1 137 Z M 17 141 C 18 138 23 139 23 141 C 22 145 16 145 17 141 Z",
+      "fill": "#34332c"
+    },
+    {
+      "id": "Exclamation",
+      "z": 60,
+      "pivot": [
+        157,
+        25
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 158 9 L 165 10 L 161 27 L 156 26 Z M 155 31 L 160 32 L 159 38 L 153 37 Z",
+      "fill": "#ffda5b"
+    },
+    {
+      "id": "Question",
+      "z": 60,
+      "pivot": [
+        156,
+        26
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 148 13 Q 155 4 165 10 Q 174 17 164 24 Q 159 27 159 30 L 153 30 Q 152 23 159 20 Q 167 13 159 14 Q 155 14 152 18 Z M 152 34 L 159 34 L 159 40 L 152 40 Z",
+      "fill": "#ffda5b"
+    },
+    {
+      "id": "Sweat",
+      "z": 60,
+      "pivot": [
+        156,
+        26
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 156 14 C 156 24 165 33 161 38 C 156 47 145 39 148 31 C 150 24 153 20 156 14 Z",
+      "fill": "#91c9dd"
+    },
+    {
+      "id": "Heart",
+      "z": 60,
+      "pivot": [
+        157,
+        28
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 156 40 C 148 33 142 28 143 22 C 145 14 153 15 156 21 C 160 15 170 16 170 23 C 170 30 163 35 156 40 Z",
+      "fill": "#f17d80"
+    },
+    {
+      "id": "SleepMarks",
+      "z": 60,
+      "pivot": [
+        142,
+        25
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 141 48 L 153 48 L 153 51 L 145 58 L 154 58 L 154 61 L 141 61 L 141 58 L 149 51 L 141 51 Z M 157 34 L 169 34 L 169 37 L 161 44 L 170 44 L 170 47 L 157 47 L 157 44 L 165 37 L 157 37 Z M 176 19 L 191 19 L 191 23 L 181 32 L 192 32 L 192 36 L 176 36 L 176 32 L 186 23 L 176 23 Z",
+      "fill": "#ffda5b"
+    },
+    {
+      "id": "Star",
+      "z": 60,
+      "pivot": [
+        157,
+        26
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 157 10 L 162 20 L 174 22 L 165 30 L 167 42 L 157 36 L 146 42 L 148 30 L 139 22 L 151 20 Z",
+      "fill": "#ffda5b"
+    },
+    {
+      "id": "PushCrate",
+      "z": 20,
+      "pivot": [
+        208,
+        141
+      ],
+      "visibility": false,
+      "parent": "Effects",
+      "path": "M 186 73 Q 186 69 190 69 L 230 69 Q 234 69 234 73 L 234 139 Q 234 141.2 231 141.2 L 189 141.2 Q 186 141.2 186 138 Z M 187 83 L 233 83 M 187 130 L 233 130 M 207 94 L 215 94 L 215 119 L 207 119 Z",
+      "fill": "#c49556",
+      "stroke": "#705033",
+      "strokeWidth": 1.4
+    }
+  ]
+}
+</metadata><defs><clipPath id="cat-b76kz-PupilLeft" clipPathUnits="userSpaceOnUse"><path d="M 109.0 45.0 C 113.0 40.0 119.0 40.0 123.0 43.0 C 128.0 46.0 130.0 53.0 128.0 59.0 C 126.0 64.0 121.0 66.0 116.0 64.0 C 109.0 63.0 106.0 56.0 108.0 49.0 C 108.0 47.0 108.0 46.0 109.0 45.0 Z" transform="matrix(1 0 0 1 63 65)"/></clipPath><clipPath id="cat-b76kz-PupilRight" clipPathUnits="userSpaceOnUse"><path d="M 136.64 39.0 C 138.68 34.0 141.4 34.0 144.12 38.0 C 146.84 41.0 148.88 48.0 148.88 53.0 C 149.56 59.0 146.84 63.0 144.12 62.0 C 140.72 61.0 138.68 57.0 137.32 51.0 C 135.96 46.0 135.28 43.0 136.64 39.0 Z" transform="matrix(1 0 0 1 63 65)"/></clipPath><clipPath id="cat-b76kz-EyeHighlights" clipPathUnits="userSpaceOnUse"><path d="M 109.0 45.0 C 113.0 40.0 119.0 40.0 123.0 43.0 C 128.0 46.0 130.0 53.0 128.0 59.0 C 126.0 64.0 121.0 66.0 116.0 64.0 C 109.0 63.0 106.0 56.0 108.0 49.0 C 108.0 47.0 108.0 46.0 109.0 45.0 Z" transform="matrix(1 0 0 1 63 65)"/></clipPath><clipPath id="cat-b76kz-EyeHighlightRight" clipPathUnits="userSpaceOnUse"><path d="M 136.64 39.0 C 138.68 34.0 141.4 34.0 144.12 38.0 C 146.84 41.0 148.88 48.0 148.88 53.0 C 149.56 59.0 146.84 63.0 144.12 62.0 C 140.72 61.0 138.68 57.0 137.32 51.0 C 135.96 46.0 135.28 43.0 136.64 39.0 Z" transform="matrix(1 0 0 1 63 65)"/></clipPath></defs><g id="cat-b76kz-part-Tail" data-part="Tail"><path d="M 47.8958 114.9424 C 11.5032 119.4478 -15.8058 74.0388 21.4307 51.5558 C 35.4479 45.4233 44.5865 66.3117 30.5693 72.4442 C 3.8058 77.9612 20.4968 104.5522 46.1042 101.0576 Z" transform="matrix(1 0 0 1 63 65)" fill="#151513" stroke="#1e1e1c" stroke-width="0.7" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-HindLegFar" data-part="HindLegFar"><path d="M 61.0 104.0 C 65.0 101.0 74.0 103.0 79.0 110.0 C 79.0 119.0 71.0 128.0 71.0 132.0 C 71.0 134.0 74.0 134.0 73.0 138.0 C 72.0 141.0 66.0 141.0 62.0 140.0 C 57.0 137.0 55.0 133.0 54.0 126.0 C 53.0 119.0 55.0 110.0 61.0 104.0 Z" transform="matrix(1 0 0 1 63 65)" fill="#111110" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-FrontLegFar" data-part="FrontLegFar"><path d="M 106 89 C 111 86 122 87 126 94 C 125 106 122 123 121 132 C 121 135 125 138 121 140 C 118 143 111 141 109 139 C 105 135 105 127 104 122 C 102 113 103 98 106 89 Z" transform="matrix(1 0 0 1 63 65)" fill="#111110" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-HindLegNear" data-part="HindLegNear"><path d="M 44.0 106.0 C 47.0 99.0 57.0 98.0 63.0 103.0 C 68.0 109.0 65.0 117.0 62.0 123.0 C 59.0 128.0 58.0 132.0 59.0 137.0 C 60.0 141.0 55.0 143.0 50.0 142.0 C 46.0 143.0 43.0 139.0 42.0 135.0 C 40.0 129.0 41.0 117.0 42.0 112.0 C 42.0 109.0 43.0 108.0 44.0 106.0 Z" transform="matrix(1 0 0 1 63 65)" fill="#151513" stroke="#1e1e1c" stroke-width="0.6" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-Body" data-part="Body"><path d="M 44 102 C 47 88 57 84 75 79 C 83 77 84 67 98 67 C 111 67 129 67 129 79 C 128 89 125 103 123 112 C 107 117 80 124 65 123 C 52 124 45 122 43 117 C 41 112 42 106 44 102 Z" transform="matrix(1 0 0 1 63 65)" fill="#151513" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-FrontLegNear" data-part="FrontLegNear"><path d="M 96 92 C 101 87 111 89 113 96 C 115 104 112 113 110 121 C 109 127 109 133 111 136 C 112 140 107 143 103 143 C 98 143 95 141 94 138 C 92 131 90 115 91 106 C 91 99 93 95 96 92 Z" transform="matrix(1 0 0 1 63 65)" fill="#151513" stroke="#20201d" stroke-width="0.5" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-EarLeft" data-part="EarLeft"><path d="M 81 49 C 84 37 82 22 85 13 C 86 7 89 8 93 10 C 98 12 106 17 112 25 C 116 33 113 41 108 46 C 99 50 90 50 81 49 Z" transform="matrix(1 0 0 1 63 65)" fill="#151513" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-EarRight" data-part="EarRight"><path d="M 104 34 C 111 28 114 15 119 10 C 123 3 127 10 131 17 C 135 23 136 30 138 39 C 130 43 114 41 104 34 Z" transform="matrix(1 0 0 1 63 65)" fill="#151513" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-Head" data-part="Head"><path d="M 80 48 C 84 34 94 24 106 24 C 119 22 135 28 143 36 C 151 46 155 56 152 65 C 150 78 142 82 129 86 C 112 90 92 88 82 80 C 75 74 77 66 78 60 C 79 55 79 52 80 48 Z" transform="matrix(1 0 0 1 63 65)" fill="#151513" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-EyeLeft" data-part="EyeLeft"><path d="M 109.0 45.0 C 113.0 40.0 119.0 40.0 123.0 43.0 C 128.0 46.0 130.0 53.0 128.0 59.0 C 126.0 64.0 121.0 66.0 116.0 64.0 C 109.0 63.0 106.0 56.0 108.0 49.0 C 108.0 47.0 108.0 46.0 109.0 45.0 Z" transform="matrix(1 0 0 1 63 65)" fill="#ffda5b" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-EyeRight" data-part="EyeRight"><path d="M 136.64 39.0 C 138.68 34.0 141.4 34.0 144.12 38.0 C 146.84 41.0 148.88 48.0 148.88 53.0 C 149.56 59.0 146.84 63.0 144.12 62.0 C 140.72 61.0 138.68 57.0 137.32 51.0 C 135.96 46.0 135.28 43.0 136.64 39.0 Z" transform="matrix(1 0 0 1 63 65)" fill="#ffda5b" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-PupilLeft" data-part="PupilLeft" clip-path="url(#cat-b76kz-PupilLeft)"><path d="M 122.0 45.0 C 127.0 43.0 129.0 47.0 129.0 53.0 C 130.0 58.0 127.0 62.0 123.0 62.0 C 119.0 61.0 117.0 57.0 118.0 52.0 C 118.0 49.0 119.0 47.0 122.0 45.0 Z" transform="matrix(1 0 0 1 63 65)" fill="#0b0b0a" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-PupilRight" data-part="PupilRight" clip-path="url(#cat-b76kz-PupilRight)"><path d="M 142.76 40.0 C 145.48 37.0 148.2 40.0 148.88 45.0 C 150.24 51.0 148.88 58.0 146.84 58.0 C 144.12 59.0 142.08 54.0 142.08 49.0 C 141.4 46.0 142.08 42.0 142.76 40.0 Z" transform="matrix(1 0 0 1 63 65)" fill="#0b0b0a" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-EyeHighlights" data-part="EyeHighlights" clip-path="url(#cat-b76kz-EyeHighlights)"><path d="M 125.0 44.6 C 127.7 44.6 127.6 48.0 125.3 48.0 C 123.4 48.0 123.1 45.0 125.0 44.6 Z" transform="matrix(1 0 0 1 63 65)" fill="#fff8db" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g><g id="cat-b76kz-part-EyeHighlightRight" data-part="EyeHighlightRight" clip-path="url(#cat-b76kz-EyeHighlightRight)"><path d="M 144.39 38.8 C 145.68 38.2 146.3 41.3 145.14 41.7 C 144.05 42.0 143.58 39.4 144.39 38.8 Z" transform="matrix(1 0 0 1 63 65)" fill="#fff8db" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/></g></svg>

@@ -1,0 +1,98 @@
+{
+  "id": "airborne",
+  "name": "腾空",
+  "parts": {
+    "Root": {
+      "position": [
+        17,
+        -56
+      ],
+      "rotation": -10,
+      "scale": [
+        1.08,
+        0.92
+      ]
+    },
+    "Body": {
+      "scale": [
+        1.06,
+        0.94
+      ]
+    },
+    "Head": {
+      "position": [
+        2,
+        4
+      ],
+      "rotation": 1,
+      "scale": [
+        1,
+        1
+      ]
+    },
+    "Tail": {
+      "controlPoints": [
+        [
+          57,
+          114
+        ],
+        [
+          23,
+          119
+        ],
+        [
+          -7,
+          101
+        ],
+        [
+          -17,
+          93
+        ]
+      ]
+    },
+    "HindLegNear": {
+      "position": [
+        4,
+        2
+      ],
+      "rotation": 48,
+      "scale": [
+        1,
+        0.72
+      ]
+    },
+    "HindLegFar": {
+      "position": [
+        1,
+        -5
+      ],
+      "rotation": 36,
+      "scale": [
+        1,
+        1
+      ]
+    },
+    "FrontLegNear": {
+      "position": [
+        11,
+        -10
+      ],
+      "rotation": -54,
+      "scale": [
+        1,
+        0.79
+      ]
+    },
+    "FrontLegFar": {
+      "position": [
+        15,
+        -14
+      ],
+      "rotation": -63,
+      "scale": [
+        1,
+        0.75
+      ]
+    }
+  }
+}

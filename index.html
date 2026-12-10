@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#181a16" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="description" content="点一下，看小黑猫跑、跳、伸懒腰。试用 Black Cat Studio 的 SVG 角色动画，或把它接进自己的网页。" />
+    <meta property="og:title" content="小黑猫 · Black Cat Studio" />
+    <meta property="og:description" content="可以试玩的 SVG 小黑猫和它的动作库。" />
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('m-enter')</script>
+    <link rel="icon" href="/assets/character/black-cat.svg" type="image/svg+xml" />
+    <title>小黑猫 · Black Cat Studio</title>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a href="#main" class="skip-link">跳到主要内容</a>
+        <a class="brand" href="#top" aria-label="Black Cat Studio 首页"><i aria-hidden="true"></i>Black Cat Studio</a>
+        <nav aria-label="主导航">
+          <a class="usage-link" href="#usage">接入方式</a>
+          <a class="studio-link" href="./studio.html" data-studio-link hidden>打开工作台<span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top" aria-labelledby="hero-title" data-enter>
+        <div class="wrap">
+          <div class="hero-text hero-grid split">
+            <div class="hero-copy">
+              <h1 id="hero-title">小黑猫的<br /><em>SVG 动画库</em></h1>
+              <p>点一下，看它起跑、推箱子，或干脆趴下睡觉。这里有 17 个可试玩的动作，你也可以把小黑猫放进自己的网页。</p>
+              <a class="primary" href="#usage">试试小黑猫<span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="playground" data-player data-state="idle">
+              <div class="stage" data-visual>
+                <div class="stage-caption" aria-hidden="true"><span class="stage-dot"></span> 动画舞台</div>
+                <div class="stage-art">
+                  <div class="floor" aria-hidden="true"></div>
+                  <svg id="cat" viewBox="0 0 320 260" role="img" aria-label="金色眼睛的墨黑小猫">
+                    <image href="/assets/character/black-cat.svg" width="320" height="260" />
+                  </svg>
+                </div>
+                <div class="transport">
+                  <output id="cat-status" aria-live="polite">站立</output>
+                  <div>
+                    <button type="button" id="reset" disabled>复位</button>
+                    <button type="button" id="playback" disabled>暂停</button>
+                  </div>
+                </div>
+              </div>
+              <div class="actions" id="actions" aria-label="选择小黑猫的动作" role="group" tabindex="-1">
+                <button data-move="idle" aria-pressed="true" disabled>站立</button>
+                <button data-move="sit" aria-pressed="false" disabled>坐下</button>
+                <button data-move="walk" aria-pressed="false" disabled>走路</button>
+                <button data-move="push" aria-pressed="false" disabled>慢慢推</button>
+                <button data-move="spin-push" aria-pressed="false" disabled>推东西</button>
+                <button data-move="run" aria-pressed="false" disabled>奔跑</button>
+                <button data-move="jump" aria-pressed="false" disabled>跳跃</button>
+                <button data-move="lie" aria-pressed="false" disabled>趴下</button>
+                <button data-move="sleep" aria-pressed="false" disabled>睡觉</button>
+                <button data-move="crouch" aria-pressed="false" disabled>蹲伏</button>
+                <button data-move="upright" aria-pressed="false" disabled>双脚站立</button>
+                <button data-move="stretch" aria-pressed="false" disabled>伸懒腰</button>
+                <button data-move="wave" aria-pressed="false" disabled>挥爪</button>
+                <button data-move="blink" aria-pressed="false" disabled>眨眼</button>
+                <button data-move="tail-swing" aria-pressed="false" disabled>摇尾巴</button>
+                <button data-move="look-around" aria-pressed="false" disabled>四处看</button>
+                <button data-move="head-tilt" aria-pressed="false" disabled>歪头</button>
+              </div>
+              <noscript><p class="no-script">启用 JavaScript 后可以试玩动作。</p></noscript>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="closing usage" id="usage" aria-labelledby="usage-title">
+      <div class="wrap">
+        <div class="usage-grid split">
+          <div class="usage-copy">
+            <h2 id="usage-title">把小黑猫带进<br />你自己的网页</h2>
+            <p>安装 <code>@jachy/black-cat</code>，将小黑猫挂到页面上的容器。运行时负责渲染 SVG 和连接动作。</p>
+          </div>
+          <div class="code-sample">
+            <div class="embed-result" data-visual hidden>
+              <svg id="embed-cat" viewBox="72 79 202 142" role="img" aria-label="示例输出，睡着的小黑猫"></svg>
+            </div>
+            <p><span aria-hidden="true">$</span> <code>pnpm add @jachy/black-cat</code></p>
+            <pre><code>&lt;div id=<em>"cat"</em>&gt;&lt;/div&gt;</code></pre>
+            <pre><code><span>import</span> { mountBlackCat } <span>from</span> <em>'@jachy/black-cat'</em>
+
+<span>const</span> cat = mountBlackCat(<em>'#cat'</em>)
+cat.play(<em>'sleep'</em>)</code></pre>
+          </div>
+        </div>
+        <div class="site-footer">
+          <a class="brand" href="#top"><i aria-hidden="true"></i>Black Cat Studio</a>
+          <a href="./studio.html" data-studio-link hidden>打开工作台<span aria-hidden="true"> ↗</span></a>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="/src/landing.ts"></script>
+  </body>
+</html>

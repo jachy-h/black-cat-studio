@@ -1,0 +1,102 @@
+{
+  "id": "curl",
+  "name": "蜷缩",
+  "parts": {
+    "Body": {
+      "path": "M 28 112 C 27 93 42 78 59 75 C 76 72 93 76 102 85 C 114 88 121 100 119 110 C 119 122 114 128 107 133 C 95 141 76 144 59 143 C 42 145 35 144 28 135 C 23 129 25 119 28 112 Z"
+    },
+    "Head": {
+      "position": [
+        -11,
+        43
+      ],
+      "rotation": 14,
+      "scale": [
+        0.96,
+        0.88
+      ]
+    },
+    "Tail": {
+      "controlPoints": [
+        [
+          37,
+          130
+        ],
+        [
+          17,
+          137
+        ],
+        [
+          49,
+          138
+        ],
+        [
+          68,
+          130
+        ]
+      ]
+    },
+    "HindLegFar": {
+      "position": [
+        -10,
+        7
+      ],
+      "rotation": -19,
+      "scale": [
+        1,
+        0.73
+      ]
+    },
+    "HindLegNear": {
+      "position": [
+        0,
+        14
+      ],
+      "rotation": -27,
+      "scale": [
+        1.04,
+        0.57
+      ]
+    },
+    "FrontLegNear": {
+      "position": [
+        -30,
+        25
+      ],
+      "rotation": -51,
+      "scale": [
+        0.92,
+        0.57
+      ]
+    },
+    "FrontLegFar": {
+      "position": [
+        -23,
+        26
+      ],
+      "rotation": -47,
+      "scale": [
+        0.82,
+        0.57
+      ]
+    },
+    "EyeLeft": {
+      "path": "M 109 53 C 112 54 117 58 121 57 C 125 57 127 54 128 53 C 126 58 122 60 118 59 C 113 58 109 56 108 54 C 107.7 53 108.4 52.6 109 53 Z"
+    },
+    "EyeRight": {
+      "path": "M 136.7 48 C 138 50 140 53 142 52 C 145 52 147 49 148 48 C 147 52 145 55 142.2 54.4 C 139.8 54 137.5 52 136.5 50 C 136 49 136 48 136.7 48 Z"
+    },
+    "PupilLeft": {
+      "opacity": 0
+    },
+    "PupilRight": {
+      "opacity": 0
+    },
+    "EyeHighlights": {
+      "opacity": 0
+    },
+    "EyeHighlightRight": {
+      "opacity": 0
+    }
+  }
+}

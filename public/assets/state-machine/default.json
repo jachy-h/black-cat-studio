@@ -1,0 +1,251 @@
+{
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "name": "Idle",
+      "pose": "stand",
+      "clip": "idle",
+      "layers": [
+        "blink"
+      ]
+    },
+    {
+      "id": "sit",
+      "name": "Sit",
+      "pose": "sit",
+      "clip": "sit-idle",
+      "layers": [
+        "blink"
+      ]
+    },
+    {
+      "id": "walk",
+      "name": "Walk",
+      "pose": "stand",
+      "clip": "walk-loop",
+      "layers": [
+        "blink"
+      ]
+    },
+    {
+      "id": "run",
+      "name": "Run",
+      "pose": "run",
+      "clip": "run-loop",
+      "layers": [
+        "focused"
+      ]
+    },
+    {
+      "id": "push",
+      "name": "慢慢推",
+      "pose": "push",
+      "clip": "push-loop",
+      "layers": []
+    },
+    {
+      "id": "spin-push",
+      "name": "推东西",
+      "pose": "spin-push",
+      "clip": "spin-push-loop",
+      "layers": [
+        "focused"
+      ]
+    },
+    {
+      "id": "jump",
+      "name": "Jump",
+      "pose": "stand",
+      "clip": "jump"
+    },
+    {
+      "id": "lie",
+      "name": "Lie",
+      "pose": "lie",
+      "clip": "lie-idle",
+      "layers": [
+        "blink"
+      ]
+    },
+    {
+      "id": "sleep",
+      "name": "Sleep",
+      "pose": "curl",
+      "clip": "sleep-loop",
+      "layers": [
+        "sleepy",
+        "sleep-marks"
+      ]
+    },
+    {
+      "id": "crouch",
+      "name": "Crouch",
+      "pose": "crouch"
+    },
+    {
+      "id": "upright",
+      "name": "Upright",
+      "pose": "upright"
+    }
+  ],
+  "edges": [
+    {
+      "to": "sit",
+      "blend": 130,
+      "condition": "",
+      "clip": "sit-down",
+      "from": "idle"
+    },
+    {
+      "to": "idle",
+      "blend": 130,
+      "condition": "",
+      "clip": "stand-up",
+      "from": "sit"
+    },
+    {
+      "to": "walk",
+      "blend": 130,
+      "condition": "",
+      "from": "idle"
+    },
+    {
+      "to": "idle",
+      "blend": 130,
+      "condition": "",
+      "from": "walk"
+    },
+    {
+      "to": "run",
+      "blend": 130,
+      "condition": "",
+      "clip": "run-start",
+      "from": "idle"
+    },
+    {
+      "to": "idle",
+      "blend": 130,
+      "condition": "",
+      "clip": "run-stop",
+      "from": "run"
+    },
+    {
+      "to": "run",
+      "blend": 130,
+      "condition": "",
+      "clip": "run-start",
+      "from": "walk"
+    },
+    {
+      "to": "walk",
+      "blend": 130,
+      "condition": "",
+      "clip": "run-stop",
+      "from": "run"
+    },
+    {
+      "to": "jump",
+      "blend": 130,
+      "condition": "",
+      "from": "idle"
+    },
+    {
+      "to": "idle",
+      "blend": 105,
+      "condition": "clip-ended",
+      "from": "jump"
+    },
+    {
+      "to": "lie",
+      "blend": 130,
+      "condition": "",
+      "clip": "lie-down",
+      "from": "sit"
+    },
+    {
+      "to": "sit",
+      "blend": 130,
+      "condition": "",
+      "clip": "rise-to-sit",
+      "from": "lie"
+    },
+    {
+      "to": "idle",
+      "blend": 130,
+      "condition": "",
+      "clip": "rise-from-lie",
+      "from": "lie"
+    },
+    {
+      "to": "sleep",
+      "blend": 130,
+      "condition": "",
+      "clip": "fall-asleep",
+      "from": "lie"
+    },
+    {
+      "to": "lie",
+      "blend": 130,
+      "condition": "",
+      "clip": "wake-up",
+      "from": "sleep"
+    },
+    {
+      "to": "crouch",
+      "blend": 130,
+      "condition": "",
+      "clip": "crouch-down",
+      "from": "idle"
+    },
+    {
+      "to": "idle",
+      "blend": 130,
+      "condition": "",
+      "clip": "uncrouch",
+      "from": "crouch"
+    },
+    {
+      "to": "upright",
+      "blend": 130,
+      "condition": "",
+      "clip": "rise-upright",
+      "from": "sit"
+    },
+    {
+      "to": "sit",
+      "blend": 130,
+      "condition": "",
+      "clip": "lower-upright",
+      "from": "upright"
+    },
+    {
+      "from": "idle",
+      "to": "push",
+      "clip": "push-start",
+      "blend": 130,
+      "condition": ""
+    },
+    {
+      "from": "push",
+      "to": "idle",
+      "clip": "push-stop",
+      "blend": 130,
+      "condition": ""
+    },
+    {
+      "to": "spin-push",
+      "blend": 130,
+      "condition": "",
+      "clip": "spin-push-start",
+      "from": "idle"
+    },
+    {
+      "to": "idle",
+      "blend": 130,
+      "condition": "",
+      "clip": "spin-push-stop",
+      "from": "spin-push"
+    }
+  ]
+}

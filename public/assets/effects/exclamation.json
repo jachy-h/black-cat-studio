@@ -1,0 +1,86 @@
+{
+  "id": "exclamation",
+  "name": "Exclamation",
+  "category": "effect",
+  "duration": 1650,
+  "loop": false,
+  "startPose": "stand",
+  "endPose": "stand",
+  "layer": 4,
+  "blend": "replace",
+  "weight": 1,
+  "priority": 0,
+  "interrupt": "immediate",
+  "interruptAt": [],
+  "events": [],
+  "tracks": [
+    {
+      "part": "Exclamation",
+      "channel": "visibility",
+      "keys": [
+        {
+          "time": 0,
+          "value": true,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "Exclamation",
+      "channel": "opacity",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0.15,
+          "ease": "inOut"
+        },
+        {
+          "time": 180,
+          "value": 1,
+          "ease": "inOut"
+        },
+        {
+          "time": 1254,
+          "value": 1,
+          "ease": "inOut"
+        },
+        {
+          "time": 1650,
+          "value": 0.15,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "Exclamation",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 825,
+          "value": [
+            1,
+            -7
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1650,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    }
+  ]
+}

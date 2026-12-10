@@ -1,0 +1,198 @@
+{
+  "id": "wave",
+  "name": "Wave",
+  "category": "action",
+  "duration": 1500,
+  "loop": false,
+  "startPose": "sit",
+  "endPose": "sit",
+  "layer": 1,
+  "blend": "replace",
+  "weight": 1,
+  "priority": 0,
+  "interrupt": "immediate",
+  "interruptAt": [],
+  "events": [],
+  "tracks": [
+    {
+      "part": "FrontLegNear",
+      "channel": "path",
+      "keys": [
+        {
+          "time": 0,
+          "value": "M 84 94 C 87 87 98 87 102 97 C 106 106 103 117 106 126 C 106 130 109 133 108 137 C 108 141 104 144 98 144 C 92 144 88 141 86 136 C 82 128 81 119 81 111 C 80 104 81 99 84 94 Z",
+          "ease": "inOut"
+        },
+        {
+          "time": 350,
+          "value": "M 96 92 C 101 87 111 89 113 96 C 115 104 112 113 110 121 C 109 127 109 133 111 136 C 112 140 107 143 103 143 C 98 143 95 141 94 138 C 92 131 90 115 91 106 C 91 99 93 95 96 92 Z",
+          "ease": "inOut"
+        },
+        {
+          "time": 565,
+          "value": "M 96 92 C 101 87 111 89 113 96 C 115 104 112 113 110 121 C 109 127 109 133 111 136 C 112 140 107 143 103 143 C 98 143 95 141 94 138 C 92 131 90 115 91 106 C 91 99 93 95 96 92 Z",
+          "ease": "inOut"
+        },
+        {
+          "time": 820,
+          "value": "M 96 92 C 101 87 111 89 113 96 C 115 104 112 113 110 121 C 109 127 109 133 111 136 C 112 140 107 143 103 143 C 98 143 95 141 94 138 C 92 131 90 115 91 106 C 91 99 93 95 96 92 Z",
+          "ease": "inOut"
+        },
+        {
+          "time": 1020,
+          "value": "M 96 92 C 101 87 111 89 113 96 C 115 104 112 113 110 121 C 109 127 109 133 111 136 C 112 140 107 143 103 143 C 98 143 95 141 94 138 C 92 131 90 115 91 106 C 91 99 93 95 96 92 Z",
+          "ease": "inOut"
+        },
+        {
+          "time": 1500,
+          "value": "M 84 94 C 87 87 98 87 102 97 C 106 106 103 117 106 126 C 106 130 109 133 108 137 C 108 141 104 144 98 144 C 92 144 88 141 86 136 C 82 128 81 119 81 111 C 80 104 81 99 84 94 Z",
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "FrontLegNear",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 350,
+          "value": [
+            13,
+            -23
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 565,
+          "value": [
+            13,
+            -23
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 820,
+          "value": [
+            13,
+            -23
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1020,
+          "value": [
+            13,
+            -23
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1500,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "FrontLegNear",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0,
+          "ease": "inOut"
+        },
+        {
+          "time": 350,
+          "value": -75,
+          "ease": "inOut"
+        },
+        {
+          "time": 565,
+          "value": -99,
+          "ease": "inOut"
+        },
+        {
+          "time": 820,
+          "value": -75,
+          "ease": "inOut"
+        },
+        {
+          "time": 1020,
+          "value": -94,
+          "ease": "inOut"
+        },
+        {
+          "time": 1500,
+          "value": 0,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "FrontLegNear",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 350,
+          "value": [
+            1,
+            0.86
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 565,
+          "value": [
+            1,
+            0.86
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 820,
+          "value": [
+            1,
+            0.86
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1020,
+          "value": [
+            1,
+            0.86
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1500,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        }
+      ]
+    }
+  ]
+}

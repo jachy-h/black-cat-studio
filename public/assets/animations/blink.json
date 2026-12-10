@@ -1,0 +1,128 @@
+{
+  "id": "blink",
+  "name": "Blink",
+  "category": "local",
+  "duration": 2400,
+  "loop": true,
+  "startPose": "stand",
+  "endPose": "stand",
+  "layer": 2,
+  "blend": "replace",
+  "weight": 1,
+  "priority": 0,
+  "interrupt": "immediate",
+  "interruptAt": [],
+  "events": [],
+  "tracks": [
+    {
+      "part": "EyeLeft",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 980,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "in"
+        },
+        {
+          "time": 1050,
+          "value": [
+            1,
+            0.1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1090,
+          "value": [
+            1,
+            0.1
+          ],
+          "ease": "out"
+        },
+        {
+          "time": 1200,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 2400,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "EyeRight",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 980,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "in"
+        },
+        {
+          "time": 1050,
+          "value": [
+            1,
+            0.1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1090,
+          "value": [
+            1,
+            0.1
+          ],
+          "ease": "out"
+        },
+        {
+          "time": 1200,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 2400,
+          "value": [
+            1,
+            1
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    }
+  ]
+}

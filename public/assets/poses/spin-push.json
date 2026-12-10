@@ -1,0 +1,88 @@
+{
+  "id": "spin-push",
+  "name": "推东西",
+  "parts": {
+    "Body": {
+      "path": "M 55 99 C 58 81 72 65 99 52 C 110 44 115 42 126 42 C 140 44 148 59 148 72 C 145 83 137 91 130 98 C 111 99 91 104 76 108 C 67 111 59 115 54 114 C 49 111 51 107 55 99 Z"
+    },
+    "Head": {
+      "position": [
+        24,
+        -24
+      ],
+      "rotation": 4,
+      "scale": [
+        0.95,
+        0.98
+      ]
+    },
+    "Tail": {
+      "controlPoints": [
+        [
+          58,
+          101
+        ],
+        [
+          22,
+          117
+        ],
+        [
+          16,
+          72
+        ],
+        [
+          -1,
+          77
+        ]
+      ]
+    },
+    "FrontLegNear": {
+      "path": "M 117 75 C 126 68 138 71 146 73 C 156 74 178 74 178 61 C 177 50 188 49 191 59 C 195 70 192 82 186 87 C 175 95 158 96 146 96 C 133 97 124 96 118 93 C 112 89 113 80 117 75 Z"
+    },
+    "FrontLegFar": {
+      "position": [
+        25,
+        -20
+      ],
+      "rotation": -68,
+      "scale": [
+        1,
+        0.79
+      ]
+    },
+    "HindLegNear": {
+      "position": [
+        28,
+        -21
+      ],
+      "rotation": -31,
+      "scale": [
+        1,
+        0.57
+      ]
+    },
+    "HindLegFar": {
+      "position": [
+        33,
+        -19
+      ],
+      "rotation": 34,
+      "scale": [
+        1,
+        0.58
+      ]
+    },
+    "Whirl": {
+      "visibility": true
+    },
+    "WhirlStreak": {
+      "visibility": true
+    },
+    "SpeedLines": {
+      "visibility": true
+    },
+    "Dust": {
+      "visibility": true
+    }
+  }
+}

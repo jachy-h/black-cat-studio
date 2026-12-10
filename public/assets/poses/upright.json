@@ -1,0 +1,89 @@
+{
+  "id": "upright",
+  "name": "\u53cc\u811a\u7ad9\u7acb",
+  "parts": {
+    "Body": {
+      "rotation": -41,
+      "scale": [
+        0.95,
+        1.12
+      ]
+    },
+    "Head": {
+      "position": [
+        -9,
+        -1
+      ],
+      "rotation": 38,
+      "scale": [
+        1,
+        1
+      ]
+    },
+    "HindLegNear": {
+      "position": [
+        14,
+        0
+      ],
+      "rotation": 0,
+      "scale": [
+        1,
+        1
+      ]
+    },
+    "HindLegFar": {
+      "position": [
+        15,
+        0
+      ],
+      "rotation": 0,
+      "scale": [
+        1,
+        1
+      ]
+    },
+    "FrontLegNear": {
+      "position": [
+        -5,
+        -10
+      ],
+      "rotation": -68,
+      "scale": [
+        0.9,
+        0.78
+      ]
+    },
+    "FrontLegFar": {
+      "position": [
+        -22,
+        -14
+      ],
+      "rotation": -67,
+      "scale": [
+        1,
+        0.73
+      ]
+    },
+    "Tail": {
+      "controlPoints": [
+        [
+          55,
+          105
+        ],
+        [
+          21,
+          99
+        ],
+        [
+          3,
+          91
+        ],
+        [
+          4,
+          81
+        ]
+      ],
+      "rotation": 14
+    }
+  }
+}

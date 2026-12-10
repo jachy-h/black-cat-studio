@@ -1,0 +1,195 @@
+{
+  "id": "confused",
+  "name": "Confused",
+  "category": "expression",
+  "duration": 1800,
+  "loop": true,
+  "startPose": "stand",
+  "endPose": "stand",
+  "layer": 3,
+  "blend": "replace",
+  "weight": 1,
+  "priority": 10,
+  "interrupt": "immediate",
+  "interruptAt": [],
+  "events": [],
+  "tracks": [
+    {
+      "part": "EyeLeft",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            0.89
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": [
+            1,
+            0.89
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "EyeLeft",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0,
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": 0,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "PupilLeft",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            -2,
+            0
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": [
+            -2,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "EyeRight",
+      "channel": "scale",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            1.03
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": [
+            1,
+            1.03
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "EyeRight",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": 0,
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": 0,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "PupilRight",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            -2,
+            0
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": [
+            -2,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "Head",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": -12,
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": -12,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "EarLeft",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": -10,
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": -10,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    },
+    {
+      "part": "EarRight",
+      "channel": "rotation",
+      "keys": [
+        {
+          "time": 0,
+          "value": 5,
+          "ease": "inOut"
+        },
+        {
+          "time": 1800,
+          "value": 5,
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    }
+  ]
+}

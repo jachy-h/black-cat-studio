@@ -1,0 +1,86 @@
+{
+  "id": "speed-lines",
+  "name": "SpeedLines",
+  "category": "effect",
+  "duration": 640,
+  "loop": true,
+  "startPose": "run",
+  "endPose": "run",
+  "layer": 4,
+  "blend": "replace",
+  "weight": 1,
+  "priority": 0,
+  "interrupt": "immediate",
+  "interruptAt": [],
+  "events": [],
+  "tracks": [
+    {
+      "part": "SpeedLines",
+      "channel": "visibility",
+      "keys": [
+        {
+          "time": 0,
+          "value": true,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "SpeedLines",
+      "channel": "opacity",
+      "keys": [
+        {
+          "time": 0,
+          "value": 1,
+          "ease": "inOut"
+        },
+        {
+          "time": 180,
+          "value": 1,
+          "ease": "inOut"
+        },
+        {
+          "time": 486,
+          "value": 1,
+          "ease": "inOut"
+        },
+        {
+          "time": 640,
+          "value": 1,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "SpeedLines",
+      "channel": "position",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 320,
+          "value": [
+            1,
+            -2
+          ],
+          "ease": "inOut"
+        },
+        {
+          "time": 640,
+          "value": [
+            0,
+            0
+          ],
+          "ease": "inOut"
+        }
+      ],
+      "blend": "add"
+    }
+  ]
+}

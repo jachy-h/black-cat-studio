@@ -1,0 +1,43 @@
+{
+  "name": "@jachy/black-cat",
+  "version": "0.3.1",
+  "description": "The Black Cat Studio character, animation library, and SVG player.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./runtime-dist/index.d.ts",
+      "import": "./runtime-dist/index.js"
+    }
+  },
+  "files": [
+    "runtime-dist/index.js",
+    "runtime-dist/index.d.ts"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "node tests/browser.mjs",
+    "test:landing": "node tests/landing.mjs",
+    "review:motion": "node scripts/review-motion.mjs",
+    "generate:svg": "node scripts/master.ts",
+    "runtime:pack": "node scripts/pack-runtime.ts",
+    "test:runtime": "node tests/runtime-package.mjs",
+    "prepack": "node scripts/build-runtime.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/tsconfig": "^0.9.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    "vue": "^3.5.46",
+    "vue-tsc": "^3.3.14"
+  }
+}
