@@ -8,7 +8,7 @@
 
 <https://jachy-h.github.io/black-cat-studio/>
 
-- 宣传页：可试玩 17 个动作，支持暂停、继续和复位。
+- 宣传页：可试玩 18 个动作，支持暂停、继续和复位。
 - 工作台：`/studio.html`，编辑姿态、动画、状态机并导出 SVG、PNG 和精灵图。
 
 

@@ -61,15 +61,17 @@ try {
   const still = await stage.innerHTML()
   await page.clock.runFor(900)
   assert.equal(await stage.innerHTML(), still, 'reduced-motion preference starts paused')
-  assert.equal(await page.locator('button[data-move]').count(), 17)
-  for (const [id, label] of [['push', '慢慢推'], ['spin-push', '推东西'], ['run', '奔跑']]) {
+  assert.equal(await page.locator('button[data-move]').count(), 18)
+  for (const [id, label] of [['push', '慢慢推'], ['spin-push', '推东西'], ['run', '奔跑'], ['hug-star', '抱星星']]) {
     assert.equal(await page.getByRole('button', { name: label, exact: true }).getAttribute('data-move'), id)
   }
 
-  for (const state of ['sit', 'upright', 'lie', 'sleep', 'push', 'spin-push', 'run', 'walk', 'crouch', 'idle', 'jump']) {
+  for (const state of ['sit', 'hug-star', 'upright', 'lie', 'sleep', 'push', 'spin-push', 'run', 'walk', 'crouch', 'idle', 'jump']) {
     await click(state)
-    await page.clock.runFor(state === 'jump' ? 310 : 2800)
+    await page.clock.runFor(state === 'hug-star' ? 3400 : state === 'jump' ? 310 : 2800)
     assert.equal(await player.getAttribute('data-state'), state, state)
+    if (state === 'hug-star') await stage.locator('[data-part=Star]').waitFor()
+    else assert.equal(await stage.locator('[data-part=Star]').count(), 0, state)
     if (state === 'push') await stage.locator('[data-part=PushCrate]').waitFor()
     else assert.equal(await stage.locator('[data-part=PushCrate]').count(), 0, state)
     if (state === 'spin-push') await stage.locator('[data-part=Whirl]').waitFor()
@@ -77,6 +79,7 @@ try {
   }
   await page.clock.runFor(1600)
   assert.equal(await player.getAttribute('data-state'), 'idle', 'jump returns to idle')
+  assert.equal(await stage.locator('[data-part=Star]').count(), 0, 'hug-star leaves the star behind')
 
   for (const id of ['wave', 'stretch', 'blink', 'tail-swing', 'look-around', 'head-tilt']) {
     await click(id)
@@ -113,7 +116,7 @@ try {
   await page.getByRole('heading', { name: '角色画布' }).waitFor()
   assert.match(new URL(page.url()).pathname, /\/studio\.html$/)
   assert.deepEqual(errors, [])
-  console.log('Landing passed: all 17 actions, rapid switches, pause/resume/reset, reduced motion, keyboard, 5 widths, usage entry, studio entry.')
+  console.log('Landing passed: all 18 actions, rapid switches, pause/resume/reset, reduced motion, keyboard, 5 widths, usage entry, studio entry.')
 } finally {
   await browser.close()
 }

@@ -20,6 +20,13 @@
       ]
     },
     {
+      "id": "hug-star",
+      "name": "抱星星",
+      "pose": "sit",
+      "clip": "hug-star",
+      "layers": []
+    },
+    {
       "id": "walk",
       "name": "Walk",
       "pose": "stand",
@@ -103,6 +110,20 @@
       "condition": "",
       "clip": "stand-up",
       "from": "sit"
+    },
+    {
+      "to": "hug-star",
+      "blend": 110,
+      "condition": "",
+      "clip": "hug-star-in",
+      "from": "sit"
+    },
+    {
+      "to": "sit",
+      "blend": 110,
+      "condition": "",
+      "clip": "hug-star-out",
+      "from": "hug-star"
     },
     {
       "to": "walk",

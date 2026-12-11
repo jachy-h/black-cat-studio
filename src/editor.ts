@@ -16,7 +16,7 @@ export const channelNames: Record<Channel,string> = {position:'位置',rotation:
 export const partNames: Record<string,string> = {
  Root:'根节点', Body:'身体', Head:'头部', Tail:'尾巴', EarLeft:'近耳', EarRight:'远耳',
  EyeLeft:'近眼', EyeRight:'远眼', PupilLeft:'近侧瞳孔', PupilRight:'远侧瞳孔', EyeHighlights:'近眼高光', EyeHighlightRight:'远眼高光',
- FrontLegNear:'近侧前腿', FrontLegFar:'远侧前腿', HindLegNear:'近侧后腿', HindLegFar:'远侧后腿', Effects:'特效组', PushCrate:'推物道具',
+ FrontLegNear:'近侧前腿', FrontLegFar:'远侧前腿', HindLegNear:'近侧后腿', HindLegFar:'远侧后腿', Effects:'特效组', Star:'星星', PushCrate:'推物道具',
 }
 const keyAt = (track: Track, key: Key) => {
  const index=track.keys.findIndex(k=>k.time===key.time)

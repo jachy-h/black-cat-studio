@@ -196,6 +196,64 @@ test('state routing follows conditions and bundled Sleep → Run transitions',()
  assert.equal(findPath(graph,'idle','run',new Set(['allowed']))?.length,1)
  assert.equal(findPath(graph,'missing','run'),undefined)
 })
+test('HugStar holds the star with both paws and has continuous clip seams',()=>{
+ const hugged=clip('hug-star'),enter=clip('hug-star-in'),leave=clip('hug-star-out')
+ const sit=resolvePose(project,'sit')
+ assert.equal(hugged.category,'loop')
+ assert.equal(hugged.loop,true)
+ assert.deepEqual(sampleClip(project,hugged,0,false),sampleClip(project,hugged,hugged.duration,false))
+ const held=sampleClip(project,hugged,0)
+ assert.equal(held.Star.visibility,true)
+ assert.equal(held.Star.opacity,1)
+ assert.match(held.Star.path as string,/Q/)
+ for(const eye of ['EyeLeft','EyeRight']) assert.notEqual(held[eye].path,sit[eye].path)
+ for(const detail of ['PupilLeft','PupilRight','EyeHighlights','EyeHighlightRight']) assert.equal(held[detail].opacity,0)
+ const inhaled=sampleClip(project,hugged,1500)
+ const rise=position(inhaled,'Star')[1]-position(held,'Star')[1]
+ assert.ok(rise<0)
+ for(const paw of ['FrontLegNear','FrontLegFar']){
+  assert.notEqual(held[paw].path,sit[paw].path)
+  assert.ok(Number(held[paw].z)>Number(held.Star.z))
+  near(position(inhaled,paw)[1]-position(held,paw)[1],rise)
+ }
+ for(const paw of ['HindLegNear','HindLegFar']) assert.deepEqual(held[paw],sit[paw])
+ for(const time of [0,1500,3000]){
+  const star=geometry(project.rig,sampleClip(project,hugged,time)).find(part=>part.id==='Star')!
+  assert.ok(star.pivot[0]>120&&star.pivot[0]<180,`star x at ${time}ms`)
+  assert.ok(star.pivot[1]>150&&star.pivot[1]<200,`star y at ${time}ms`)
+ }
+ assert.deepEqual(sampleClip(project,enter,enter.duration,false),held)
+ assert.deepEqual(sampleClip(project,leave,0,false),held)
+ assert.deepEqual(sampleClip(project,leave,leave.duration,false),sit)
+ for(let time=0;time<=enter.duration;time+=20){
+  const star=geometry(project.rig,sampleClip(project,enter,time,false)).find(part=>part.id==='Star')!
+  assert.ok(star.pivot[1]>150,`star stays at the chest at ${time}ms`)
+ }
+ assert.deepEqual(findPath(project.graph,'sit','hug-star')?.map(edge=>edge.clip),['hug-star-in'])
+ assert.deepEqual(findPath(project.graph,'hug-star','sit')?.map(edge=>edge.clip),['hug-star-out'])
+})
+test('interrupting HugStar releases the currently visible star without a flash',()=>{
+ for(const time of [0,40,112,155,220,310]){
+  const actor=new Behavior(project,'sit')
+  assert.ok(actor.trigger('hug-star'))
+  actor.advance(time)
+  const captured=actor.sample()
+  const alpha=captured.Star.visibility ? Number(captured.Star.opacity) : 0
+  assert.ok(actor.trigger('idle'))
+  assert.deepEqual(actor.sample(),captured)
+  for(let ms=5;ms<=clip('hug-star-out').duration;ms+=5){
+   actor.advance(5)
+   const star=geometry(project.rig,actor.sample()).find(part=>part.id==='Star')!
+   if(star.visible && star.alpha>0){
+    assert.ok(star.alpha<=alpha+0.000001,`star brightened ${ms}ms after interruption at ${time}ms`)
+    assert.ok(star.pivot[1]>150,`star left the chest after interruption at ${time}ms`)
+   }
+  }
+  actor.advance(1000)
+  assert.equal(actor.state,'idle')
+  assert.equal(actor.sample().Star.visibility,false)
+ }
+})
 test('behavior interruption captures the current pose and respects safe and locked rules',()=>{
  const actor=new Behavior(project)
  assert.ok(actor.trigger('run'))

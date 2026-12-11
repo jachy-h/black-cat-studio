@@ -25,6 +25,7 @@ interface Transition {
   duration: number
   blend: number
   from: Pose
+  fadeOutScales: [part: string, scale: number][]
 }
 
 const actionBlend = 110
@@ -100,6 +101,9 @@ export class Behavior {
       return blendPoses(transition.from, target, ease(clamp(transition.time / transition.duration), 'inOut'))
     }
     let pose = sampleClip(this.project, transition.clip, transition.time, false)
+    for (const [part, scale] of transition.fadeOutScales) {
+      if (pose[part].visibility) pose[part].opacity = clamp(Number(pose[part].opacity) * scale)
+    }
     const blend = Math.min(transition.blend, transition.duration / 2)
     if (blend && transition.time < blend) pose = blendPoses(transition.from, pose, ease(transition.time / blend, 'inOut'))
     if (blend && transition.duration - transition.time < blend) {
@@ -114,7 +118,20 @@ export class Behavior {
     if (!edge) return
     const clip = this.clip(edge.clip)
     const blend = Math.max(1, edge.blend)
-    this.active = { edge, clip, time: 0, duration: clip?.duration ?? blend, blend, from }
+    const fadeOutScales: Transition['fadeOutScales'] = []
+    if (clip && this.active?.edge.from === edge.to) {
+      for (const { part, channel, keys } of clip.tracks) {
+        if (channel !== 'visibility' || keys[0]?.value !== true || keys.at(-1)?.value !== false) continue
+        const source = from[part]
+        if (!source) continue
+        const opacity = clip.tracks.find(track => track.part === part && track.channel === 'opacity')
+        const initial = Number(opacity?.keys[0]?.value ?? 1)
+        const captured = source.visibility ? Number(source.opacity) : 0
+        // Reversing an unfinished entrance releases only the opacity already visible.
+        if (captured < initial) fadeOutScales.push([part, captured / initial])
+      }
+    }
+    this.active = { edge, clip, time: 0, duration: clip?.duration ?? blend, blend, from, fadeOutScales }
   }
 
   trigger(target: string) {

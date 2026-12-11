@@ -306,6 +306,17 @@ try {
   assert.deepEqual(tail(upgraded,'stretch').keys,tail(full,'stretch').keys)
   assert.deepEqual(tail(upgraded,'sit-down').keys,authored.keys)
 
+  const legacyHug=structuredClone(full)
+  legacyHug.clips=legacyHug.clips.filter(clip=>!['hug-star','hug-star-in','hug-star-out'].includes(clip.id))
+  legacyHug.graph.states=legacyHug.graph.states.filter(state=>state.id!=='hug-star')
+  legacyHug.graph.edges=legacyHug.graph.edges.filter(edge=>edge.from!=='hug-star'&&edge.to!=='hug-star')
+  await page.evaluate(project=>localStorage.setItem('black-cat-studio-project-v1',JSON.stringify(project)),legacyHug)
+  await page.reload({waitUntil:'networkidle'})
+  const migrated=JSON.parse(await exportFile('project'))
+  for(const id of ['hug-star','hug-star-in','hug-star-out']) assert.ok(migrated.clips.some(clip=>clip.id===id),id)
+  assert.ok(migrated.graph.states.some(state=>state.id==='hug-star'))
+  assert.ok(migrated.graph.edges.some(edge=>edge.from==='sit'&&edge.to==='hug-star'))
+
   assert.deepEqual(errors,[])
   process.stdout.write('Browser checks passed: transform handles, tail seams, saved-project upgrades, editing, reference overlay, transition routing and transparent exports.\n')
 } finally {

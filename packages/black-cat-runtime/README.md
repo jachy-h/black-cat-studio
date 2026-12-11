@@ -28,7 +28,7 @@ cat.setExpression('curious')
 
 | 调用 | 用途 |
 | --- | --- |
-| `cat.play('sit')` | 请求进入状态，由状态机选择过渡。常用状态包括 `idle`、`sit`、`walk`、`run`、`push`、`spin-push`、`jump`、`lie` 和 `sleep`。也可以传入绑定到状态的循环动画 ID，例如 `run-loop` 或 `push-loop`。 |
+| `cat.play('sit')` | 请求进入状态，由状态机选择过渡。常用状态包括 `idle`、`sit`、`hug-star`、`walk`、`run`、`push`、`spin-push`、`jump`、`lie` 和 `sleep`。也可以传入绑定到状态的循环动画 ID，例如 `run-loop` 或 `push-loop`。 |
 | `cat.playAction('wave')` | 在匹配的姿态上播放单次动作。例如先切到 `sit`，再挥爪。 |
 | `cat.setExpression('happy')` | 应用表情。传入 `null` 恢复状态默认表情。 |
 | `cat.setLayer('tail-swing')` | 启用局部动作或特效。第二个参数传 `false` 可关闭。 |
@@ -38,6 +38,8 @@ cat.setExpression('curious')
 动作请求返回布尔值。返回 `false` 时可以读取 `cat.error`。用 `cat.states` 查看包内状态 ID。挂载时可用 `initialState` 指定初始状态，并通过 `onEvent` 接收脚掌接触、起跳等动画事件。
 
 从 0.3.1 起，`cat.play('push')` 播放「慢慢推」，沿用原有推箱动作及 `push-contact` 和 `push-step` 事件。`cat.play('spin-push')` 播放「推东西」，使用 0.2.0 的腿部转圈动作。`cat.play('run')` 播放四爪奔跑。
+
+从 0.3.2 起，`cat.play('hug-star')` 进入「抱星星」坐姿，星星会一直抱在胸前；切换到其他状态时自动放下。
 
 ## 接入自己的渲染循环
 

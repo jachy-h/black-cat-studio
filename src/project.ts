@@ -4,7 +4,7 @@ import type { Clip, PoseAsset, Project } from '../packages/animation-core/types'
 
 const poses = Object.values(import.meta.glob('../public/assets/poses/*.json', { eager: true, import: 'default' })) as PoseAsset[]
 const clips = Object.values(import.meta.glob('../public/assets/{animations,expressions,effects}/*.json', { eager: true, import: 'default' })) as Clip[]
-export const libraryOrder = ['idle','sit-idle','run-loop','push-loop','spin-push-loop','walk-loop','lie-idle','sleep-loop','jump','stretch','wave','sit-down','stand-up','run-start','run-stop','push-start','push-stop','spin-push-start','spin-push-stop','blink','tail-swing','look-around','head-tilt','normal','happy','curious','angry','sad','surprised','sleepy','focused','confused']
+export const libraryOrder = ['idle','sit-idle','hug-star','hug-star-in','hug-star-out','run-loop','push-loop','spin-push-loop','walk-loop','lie-idle','sleep-loop','jump','stretch','wave','sit-down','stand-up','run-start','run-stop','push-start','push-stop','spin-push-start','spin-push-stop','blink','tail-swing','look-around','head-tilt','normal','happy','curious','angry','sad','surprised','sleepy','focused','confused']
 export const poseOrder = ['stand','sit','lie','curl','crouch','airborne','run','push','spin-push','upright']
 const rank = (list: string[], id: string) => list.includes(id) ? list.indexOf(id) : list.length
 poses.sort((a,b) => rank(poseOrder,a.id) - rank(poseOrder,b.id))
@@ -71,6 +71,12 @@ const previousRunAssets: Record<string, number> = {
 const spinPushClips = new Set(['spin-push-start','spin-push-loop','spin-push-stop'])
 const slowPushNames: Record<string, string> = { 'push-start':'PushStart', 'push-loop':'PushLoop', 'push-stop':'PushStop' }
 const slowPushClips = new Set(Object.keys(slowPushNames))
+const hugStarClips = new Set(['hug-star','hug-star-in','hug-star-out'])
+const originalHugStarClips = new Map([
+  ['hug-star', 822275284],
+  ['hug-star-in', 2908701749],
+  ['hug-star-out', 3250513703],
+])
 
 function hasSpinPushAssets(project: Project) {
   return project.poses.some(pose => pose.id === 'spin-push') ||
@@ -94,6 +100,29 @@ function upgradeBundledPushLabels(project: Project) {
   }
   addBundledSpinPush(project)
   project.graph = structuredClone(defaultProject.graph)
+}
+
+function upgradeBundledHugStar(project: Project) {
+  // Add the 0.3.2 state and clips only when the saved rig still matches the bundled one.
+  if (fingerprint(project.rig) !== 691687915) return
+  const graph = fingerprint(project.graph)
+  const savedClips = project.clips.filter(clip => hugStarClips.has(clip.id))
+  if (savedClips.length === hugStarClips.size && project.graph.states.some(state => state.id === 'hug-star')) {
+    // The hold and both transitions share endpoints. Upgrade them together to preserve those seams.
+    if (graph === 3323287048 && savedClips.every(clip => fingerprint(clip) === originalHugStarClips.get(clip.id))) {
+      project.clips = project.clips.map(clip => hugStarClips.has(clip.id)
+        ? structuredClone(clips.find(asset => asset.id === clip.id)!)
+        : clip)
+    }
+    return
+  }
+  if (graph === 2839588233 || graph === 3093566964 || graph === 2172607742) project.graph = structuredClone(defaultProject.graph)
+  else if (graph !== 3323287048) return
+  for (const id of hugStarClips) {
+    if (!project.clips.some(clip => clip.id === id)) {
+      project.clips.push(structuredClone(clips.find(clip => clip.id === id)!))
+    }
+  }
 }
 
 function upgradeBundledLocomotion(project: Project) {
@@ -159,5 +188,6 @@ export function upgradeBundledClips(project: Project) {
   }
   upgradeBundledLocomotion(project)
   upgradeBundledPushLabels(project)
+  upgradeBundledHugStar(project)
   return project
 }
