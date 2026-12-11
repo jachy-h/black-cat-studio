@@ -20,7 +20,7 @@
 - 在相应目录新增单个动画、姿态或表情 JSON。参考 [动画创作指南](docs/animation-authoring.md) 的完整示例。表情仅控制面部和头部。
 - 在 `public/assets/state-machine/default.json` 添加持续状态与过渡，优先复用 Idle、Sit 和 Lie 等已有路径。涉及接地、受力或大幅轮廓变化时编写专用过渡。通过 `interrupt`、`interruptAt` 配置中断。用行为实验场快速交叉触发动作，确认切换从实际采样姿态起步。
 - 从 `packages/animation-core/` 导入采样和状态机，从 `packages/svg-renderer/` 导入 SVG 输出。核心包不得依赖 Vue 或 DOM。
-- 下游项目通过 `@jachy/black-cat` 使用角色。运行 `pnpm runtime:pack` 将工作台的角色与动画打进运行时包，并用 `pnpm test:runtime` 验证安装后的效果。对外升级时，在根目录 `package.json` 更新版本，登录后从根目录执行 `npm publish`。
+- 下游项目通过 `@jachy/black-cat` 使用角色。运行 `pnpm runtime:pack` 将工作台的角色与动画打进运行时包，并用 `pnpm test:runtime` 验证安装后的效果。对外升级时先登录 npm，再从根目录执行 `npm run pub`：默认递增 patch 版本，依次运行测试、构建、更新 `package.json` 并发布，不会自动提交或推送 git。需要 minor、major 或指定版本时用 `npm run pub -- minor`、`npm run pub -- 0.4.0`；发布前可用 `npm run pub -- --dry-run` 预演。
 
 ## 验证
 

@@ -37,3 +37,20 @@ import { mountBlackCat } from '@jachy/black-cat'
 const cat = mountBlackCat('#cat')
 cat.play('run')
 ```
+
+## 发布
+
+登录 npm 后，在根目录执行：
+
+```sh
+npm run pub
+```
+
+默认递增 patch 版本，并依次运行测试、构建（宣传页、工作台和运行时）、更新 `package.json`、发布到 npm。需要 minor、major 或指定版本时：
+
+```sh
+npm run pub -- minor
+npm run pub -- 0.4.0
+```
+
+发布前可用 `npm run pub -- --dry-run` 预演（结束后还原版本号）。`npm run pub -- none` 只发布当前版本。脚本不会自动提交或推送 git，发布成功后按提示手动提交 `package.json` 和 tag。

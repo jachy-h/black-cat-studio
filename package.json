@@ -29,6 +29,7 @@
     "generate:svg": "node scripts/master.ts",
     "runtime:pack": "node scripts/pack-runtime.ts",
     "test:runtime": "node tests/runtime-package.mjs",
+    "pub": "node scripts/pub.mjs",
     "prepack": "node scripts/build-runtime.ts"
   },
   "devDependencies": {
