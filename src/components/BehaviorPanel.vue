@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import {computed,onMounted,onUnmounted,ref,watch} from 'vue'
 import {Behavior,findPath} from '../../packages/animation-core/state-machine'
+import {advancePointerTracking,applyPointerTracking,pointerTrackingDefaults,type PointerTrackingFrame} from '../../packages/animation-core/pointer-tracking'
 import type {Edge, Pose, Project} from '../../packages/animation-core/types'
+import type { Facing } from '../../packages/svg-renderer'
+import {watchPointer} from '../../packages/svg-renderer/pointer-input'
 import Stage from './Stage.vue'
 import Icon from './Icon.vue'
 const props=defineProps<{project:Project;mode:'graph'|'lab'}>()
@@ -15,6 +18,19 @@ const route=ref<Edge[]>([])
 const error=ref('')
 const stateLog=ref<string[]>([])
 const automatic=ref(false), running=ref(false)
+const facing = ref<Facing>('right')
+const trackingEnabled = ref(false)
+const eyes = ref<number>(pointerTrackingDefaults.eyes)
+const head = ref<number>(pointerTrackingDefaults.head)
+const labStage = ref<InstanceType<typeof Stage>>()
+let pointer: ReturnType<typeof watchPointer> | undefined
+let trackingFrame: PointerTrackingFrame | undefined
+watch([labStage, trackingEnabled], ([stage, enabled], _, onCleanup) => {
+ if (!stage?.view || !enabled) return
+ const input = watchPointer(stage.view, 'element')
+ pointer = input
+ onCleanup(() => { input.dispose(); pointer = undefined })
+})
 const layers=ref<string[]>([])
 const selectedEdge=computed(()=>graph.value.edges.find(e=>e.from===from.value && e.to===to.value))
 const clipId=ref(''), condition=ref(''), blend=ref(130)
@@ -39,13 +55,19 @@ const edgePath=(edge:Edge)=>{
  return `M ${sx} ${sy} Q ${(sx+ex)/2+offX*bend} ${(sy+ey)/2+offY*bend} ${ex} ${ey}`
 }
 const show=(state:string)=>graph.value.states.find(s=>s.id===state)?.name??state
-const applyStatus=()=>{
+const applyStatus=(elapsed = 0)=>{
  if (current.value!==driver.state || !stateLog.value.length) stateLog.value=[...stateLog.value.slice(-9),show(driver.state)]
  current.value=driver.state
  next.value=driver.transitioning?.to??''
  route.value=[...(driver.transitioning?[driver.transitioning]:[]),...driver.queue]
  error.value=driver.error
- pose.value=driver.sample()
+ const sampled = driver.sample()
+ if (props.mode === 'lab' && (pointer || trackingFrame)) {
+  const character = labStage.value?.character
+  const target = character && pointer?.point(character)
+  trackingFrame = advancePointerTracking(trackingFrame, driver, sampled, target, { eyes: eyes.value, head: head.value }, elapsed)
+ }
+ pose.value=applyPointerTracking(sampled, trackingFrame)
 }
 watch(selectedEdge,(edge)=>{
  clipId.value=edge?.clip??''; blend.value=edge?.blend??130; condition.value=edge?.condition??''
@@ -100,7 +122,7 @@ function tick(now:number) {
  if (running.value && last) {
   driver.advance(now-last)
   if (action && !driver.active && driver.destination===driver.state && driver.playAction(action)) action=''
-  applyStatus()
+  applyStatus(now-last)
  }
  last=now
  raf=requestAnimationFrame(tick)
@@ -145,17 +167,34 @@ const hot=(edge:Edge)=>[...route.value,...(props.mode==='graph'&&!route.value.le
  <main v-else class="secondary-view">
   <section class="secondary-main lab-main">
    <div class="secondary-heading"><Icon name="spark" :size="21"/><div><h1>行为实验场</h1><p>连续触发动作，观察转场、中断和表情叠加。</p></div></div>
-   <div class="lab-stage"><Stage :rig="project.rig" :pose="pose" :guides="true"/></div>
+   <div class="lab-stage"><Stage ref="labStage" :rig="project.rig" :pose="pose" :facing="facing" :guides="true"/></div>
    <div class="graph-readout"><span>当前状态</span><strong>{{show(current)}}</strong><template v-if="next"><Icon name="arrow" :size="14"/><strong>{{show(next)}}</strong></template><span class="heading-divider"/><span>最近状态</span><strong>{{stateLog.join(' → ')||show(current)}}</strong></div>
    <div v-if="error" class="inline-error" role="alert">{{error}}</div>
   </section>
   <aside class="secondary-side">
    <div class="panel-heading"><div class="heading-label"><Icon name="play" :size="16"/><h2>触发行为</h2></div></div>
    <div class="side-fields">
+    <label class="stack">朝向
+     <select v-model="facing">
+      <option value="left">朝左</option>
+      <option value="right">朝右</option>
+     </select>
+    </label>
     <div class="behavior-buttons"><button v-for="s in graph.states" :key="s.id" class="text-btn outlined" :class="{active:s.id===current}" @click="behavior(s.id)">{{s.name}}</button>
      <button v-for="[id,name] in [['wake-up','WakeUp'],['stretch','Stretch'],['wave','Wave']]" :key="id" class="text-btn outlined" :disabled="!project.clips.some(c=>c.id===id)" @click="behavior(id)">{{name}}</button>
     </div>
     <label class="toggle-row auto-switch"><span><Icon name="loop" :size="15"/>自动演出</span><input type="checkbox" class="switch" v-model="automatic"/></label>
+    <div class="tracking-settings">
+     <label class="toggle-row"><span>跟随鼠标</span><input v-model="trackingEnabled" type="checkbox" class="switch"/></label>
+     <label v-if="trackingEnabled" class="tracking-strength">
+      <span>眼睛强度</span><span aria-hidden="true">{{ Math.round(eyes * 100) }}%</span>
+      <input v-model.number="eyes" type="range" min="0" max="1" step="0.05" aria-label="眼睛强度" :aria-valuetext="Math.round(eyes * 100) + '%'"/>
+     </label>
+     <label v-if="trackingEnabled" class="tracking-strength">
+      <span>头部强度</span><span aria-hidden="true">{{ Math.round(head * 100) }}%</span>
+      <input v-model.number="head" type="range" min="0" max="1" step="0.05" aria-label="头部强度" :aria-valuetext="Math.round(head * 100) + '%'"/>
+     </label>
+    </div>
     <h3>局部动作与表情</h3>
     <div class="behavior-buttons"><button v-for="clip in project.clips.filter(c=>c.layer>1)" :key="clip.id" class="text-btn outlined" :class="{active:layers.includes(clip.id)}" :aria-pressed="layers.includes(clip.id)" :disabled="clip.startPose==='run'&&current!=='run'" @click="overlay(clip.id)">{{clip.name}}</button></div>
    </div>

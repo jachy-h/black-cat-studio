@@ -4,6 +4,7 @@ import { readFileSync,readdirSync } from 'node:fs'
 import test from 'node:test'
 import type { Clip, Pose, PoseAsset, Project } from '../packages/animation-core/types.ts'
 import { applyLayers, eventsBetween, interpolate, resolvePose, sampleClip } from '../packages/animation-core/sampling.ts'
+import { advancePointerTracking, applyPointerTracking } from '../packages/animation-core/pointer-tracking.ts'
 import { Behavior, findPath } from '../packages/animation-core/state-machine.ts'
 import { geometry, svgDocument } from '../packages/svg-renderer/index.ts'
 import { validate } from '../src/files.ts'
@@ -15,6 +16,44 @@ const project:Project={version:1,rig:read('character/rig.json'),poses:assets<Pos
 const clip=(id:string)=>project.clips.find(c=>c.id===id)!
 const near=(a:number,b:number,epsilon=.08)=>assert.ok(Math.abs(a-b)<epsilon,`${a} and ${b} differ by ≥ ${epsilon}`)
 const position=(pose:Pose,id:string)=>geometry(project.rig,pose).find(part=>part.id===id)!.pivot
+
+test('pointer tracking gives the eyes a faster response and yields to authored motion', () => {
+ const driver = new Behavior(project)
+ const base = driver.sample()
+ const target = [0, 0] as [number, number]
+ const strength = { eyes: 1, head: 1 }
+ const one = advancePointerTracking(undefined, driver, base, target, strength, 160)
+ let many
+ for (let index = 0; index < 10; index++) many = advancePointerTracking(many, driver, base, target, strength, 16)
+ near(one.left[0], many!.left[0], 1e-10)
+ near(one.rotation, many!.rotation, 1e-10)
+ const final = advancePointerTracking(one, driver, base, target, strength, 2000)
+ assert.ok(one.left[0] / final.left[0] > one.rotation / final.rotation)
+ assert.ok(final.left[0] < final.right[0] && final.right[0] < 0)
+ const posed = applyPointerTracking(base, final)
+ assert.equal(posed.FrontLegNear, base.FrontLegNear)
+ assert.notDeepEqual(position(posed, 'EyeHighlights'), position(base, 'EyeHighlights'))
+ assert.deepEqual(applyPointerTracking(base, advancePointerTracking(final, driver, base, undefined, strength, 2500)), base)
+
+ driver.overlayIds = ['head-tilt']
+ driver.advance(300)
+ const tilt = advancePointerTracking(undefined, driver, driver.sample(), target, strength, 160)
+ assert.deepEqual(tilt.head, [0, 0])
+ assert.equal(tilt.rotation, 0)
+ assert.ok(tilt.left[0] < 0)
+ driver.overlayIds = ['look-around']
+ driver.advance(400)
+ const look = advancePointerTracking(undefined, driver, driver.sample(), target, strength, 160)
+ assert.deepEqual(look.left, [0, 0])
+ assert.deepEqual(look.right, [0, 0])
+ assert.ok(driver.trigger('sleep'))
+ const leaving = advancePointerTracking(final, driver, driver.sample(), target, strength, 16)
+ assert.ok(leaving.left[0] > final.left[0] && leaving.left[0] < 0)
+ driver.advance(5000)
+ assert.equal(driver.state, 'sleep')
+ const asleep = driver.sample()
+ assert.equal(applyPointerTracking(asleep, advancePointerTracking(leaving, driver, asleep, target, strength, 2500)), asleep)
+})
 
 test('bundled project validates and rendering uses stable semantic parts',()=>{
  assert.equal(validate(project),project)

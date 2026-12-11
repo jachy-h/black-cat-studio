@@ -1,10 +1,17 @@
 import { project } from 'virtual:black-cat-project'
+import { advancePointerTracking, applyPointerTracking, pointerTrackingDefaults, type PointerTrackingFrame } from '../animation-core/pointer-tracking.ts'
 import { Behavior } from '../animation-core/state-machine.ts'
-import { drawSvgParts, geometry, matrixString, svgDocument } from '../svg-renderer/index.ts'
+import { multiply } from '../animation-core/transforms.ts'
+import type { Pose } from '../animation-core/types.ts'
+import { drawSvgParts, facingTransform, geometry, matrixString, svgDocument } from '../svg-renderer/index.ts'
+import { watchPointer } from '../svg-renderer/pointer-input.ts'
 import { attachmentLayers, attachmentPoint } from './attachment-points.ts'
+
+export type Facing = 'left' | 'right'
 
 export interface BlackCatOptions {
   initialState?: string
+  facing?: Facing
 }
 
 export interface AnimationEvent {
@@ -30,6 +37,8 @@ export interface BlackCat {
   readonly error: string
   readonly size: readonly [width: number, height: number]
   readonly anchor: readonly [x: number, y: number]
+  readonly facing: Facing
+  setFacing(facing: Facing): void
   play(state: string): boolean
   playAction(clip: string): boolean
   setExpression(expression: string | null): boolean
@@ -44,11 +53,19 @@ export interface MountOptions extends BlackCatOptions {
   label?: string
   autoplay?: boolean
   onEvent?: (event: AnimationEvent) => void
+  pointerTracking?: boolean | PointerTrackingOptions
+}
+
+export interface PointerTrackingOptions {
+  eyes?: number
+  head?: number
+  scope?: 'element' | 'window'
 }
 
 export interface MountedBlackCat extends BlackCat {
   readonly element: SVGSVGElement
   readonly playing: boolean
+  setPointerTracking(options: boolean | PointerTrackingOptions): void
   attach(name: AttachmentName, node: SVGElement, options?: AttachmentOptions): () => void
   pause(): void
   resume(): void
@@ -67,15 +84,35 @@ function checkAttachmentName(name: AttachmentName) {
   if (!Object.hasOwn(attachmentLayers, name)) throw new RangeError(`Unknown Black Cat attachment point: "${name}".`)
 }
 
-function createPlayer({ initialState = project.graph.initial }: BlackCatOptions) {
+function checkFacing(facing: Facing) {
+  if (facing !== 'left' && facing !== 'right') throw new RangeError(`Invalid Black Cat facing: "${facing}".`)
+}
+
+function createPlayer({ initialState = project.graph.initial, facing = 'right' }: BlackCatOptions, decorate?: (pose: Pose) => Pose) {
   if (!states.includes(initialState)) throw new Error(`Unknown Black Cat state: "${initialState}".`)
+  checkFacing(facing)
   const behavior = new Behavior(project, initialState)
+  const sample = () => {
+    const pose = behavior.sample()
+    return decorate ? decorate(pose) : pose
+  }
+  function sampleAttachment(name: AttachmentName, parts: ReturnType<typeof geometry>): AttachmentPoint {
+    const point = attachmentPoint(name, parts, behavior)
+    const transform = facingTransform(project.rig, facing)
+    return transform && point.visible ? { ...point, matrix: multiply(transform, point.matrix) } : point
+  }
+
   let actionError = ''
   const player: BlackCat = {
     get state() { return behavior.state },
     get destination() { return behavior.destination },
     get error() { return actionError },
+    get facing() { return facing },
     states, size, anchor,
+    setFacing(value) {
+      checkFacing(value)
+      facing = value
+    },
     play(id) {
       const state = states.includes(id) ? id : project.graph.states.find(state => state.clip === id)?.id
       if (state) {
@@ -133,11 +170,11 @@ function createPlayer({ initialState = project.graph.initial }: BlackCatOptions)
     },
     getAttachmentPoint(name) {
       checkAttachmentName(name)
-      return attachmentPoint(name, geometry(project.rig, behavior.sample()), behavior)
+      return sampleAttachment(name, geometry(project.rig, sample()))
     },
-    svg() { return svgDocument(project.rig, behavior.sample()) },
+    svg() { return svgDocument(project.rig, sample(), undefined, facing) },
   }
-  return { player, behavior }
+  return { player, behavior, sample, sampleAttachment }
 }
 
 export function createBlackCat(options: BlackCatOptions = {}): BlackCat {
@@ -149,9 +186,12 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
   if (!container) throw new Error(`Black Cat mount target was not found: "${target}".`)
   const page = container.ownerDocument.defaultView
   if (!page) throw new Error('Black Cat requires a browser document to mount.')
-  const { player, behavior } = createPlayer(options)
-  const document = container.ownerDocument
-  const element = document.createElementNS(svgNamespace, 'svg')
+  let trackingFrame: PointerTrackingFrame | undefined
+  let trackingOptions: Required<PointerTrackingOptions> = pointerTrackingDefaults
+  let pointer: ReturnType<typeof watchPointer> | undefined
+  const { player, behavior, sample, sampleAttachment } = createPlayer(options, pose => applyPointerTracking(pose, trackingFrame))
+  const ownerDocument = container.ownerDocument
+  const element = ownerDocument.createElementNS(svgNamespace, 'svg')
   const [width, height] = size
   element.setAttribute('viewBox', `0 0 ${width} ${height}`)
   element.setAttribute('width', String(width))
@@ -163,21 +203,22 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
   element.style.height = 'auto'
 
   const layers = {
-    back: document.createElementNS(svgNamespace, 'g'),
-    character: document.createElementNS(svgNamespace, 'g'),
-    front: document.createElementNS(svgNamespace, 'g'),
+    back: ownerDocument.createElementNS(svgNamespace, 'g'),
+    character: ownerDocument.createElementNS(svgNamespace, 'g'),
+    front: ownerDocument.createElementNS(svgNamespace, 'g'),
   }
   element.append(layers.back, layers.character, layers.front)
   const attachments = new Map<SVGGElement, { name: AttachmentName; detach: () => void }>()
   const prefix = `black-cat-player-${++instance}`
   const advance = player.advance
+  const setPlayerFacing = player.setFacing
   let lastFrame = ''
   let frame: number | undefined
   let previousTime: number | undefined
   let destroyed = false
 
-  function render() {
-    const parts = geometry(project.rig, behavior.sample())
+  function render(pose = sample()) {
+    const parts = geometry(project.rig, pose)
     const svg = drawSvgParts(parts, prefix)
     if (svg !== lastFrame) {
       layers.character.innerHTML = svg
@@ -185,10 +226,24 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
     }
     const points = new Map<AttachmentName, AttachmentPoint>()
     for (const [group, { name }] of attachments) {
-      const point = points.get(name) ?? attachmentPoint(name, parts, behavior)
+      const point = points.get(name) ?? sampleAttachment(name, parts)
       points.set(name, point)
       placeAttachment(group, point)
     }
+  }
+
+  function updateFacingTransform() {
+    const transform = facingTransform(project.rig, player.facing)
+    if (transform) layers.character.setAttribute('transform', matrixString(transform))
+    else layers.character.removeAttribute('transform')
+  }
+
+  function setFacing(value: Facing) {
+    if (value === player.facing) return
+    setPlayerFacing(value)
+    if (destroyed) return
+    updateFacingTransform()
+    render()
   }
 
   function placeAttachment(group: SVGGElement, { matrix, visible }: AttachmentPoint) {
@@ -203,7 +258,7 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
     if (layer !== 'front' && layer !== 'back') throw new RangeError(`Unknown Black Cat attachment layer: "${layer}".`)
     if (node.namespaceURI !== svgNamespace || node.contains(element)) throw new TypeError('Black Cat attachments require an SVG node that can be moved into the player.')
 
-    const group = document.createElementNS(svgNamespace, 'g')
+    const group = ownerDocument.createElementNS(svgNamespace, 'g')
     placeAttachment(group, player.getAttachmentPoint(name))
     attachedNodes.get(node)?.()
     group.append(node)
@@ -222,7 +277,11 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
   function step(milliseconds: number) {
     if (destroyed) return []
     const events = advance(milliseconds)
-    render()
+    const pose = behavior.sample()
+    if (pointer || trackingFrame) {
+      trackingFrame = advancePointerTracking(trackingFrame, behavior, pose, pointer?.point(layers.character), trackingOptions, milliseconds)
+    }
+    render(applyPointerTracking(pose, trackingFrame))
     for (const event of events) options.onEvent?.(event)
     return events
   }
@@ -244,19 +303,49 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
     if (!destroyed && frame === undefined) frame = page!.requestAnimationFrame(tick)
   }
 
+  function setPointerTracking(value: boolean | PointerTrackingOptions) {
+    if (destroyed) return
+    if (value === false) {
+      pointer?.dispose()
+      pointer = undefined
+      return
+    }
+    const next = value === true ? pointerTrackingDefaults : {
+      eyes: value.eyes ?? trackingOptions.eyes,
+      head: value.head ?? trackingOptions.head,
+      scope: value.scope ?? trackingOptions.scope,
+    }
+    for (const strength of [next.eyes, next.head]) {
+      if (!Number.isFinite(strength) || strength < 0 || strength > 1) {
+        throw new RangeError('Black Cat pointer tracking strengths must be between 0 and 1.')
+      }
+    }
+    if (next.scope !== 'element' && next.scope !== 'window') throw new RangeError('Invalid Black Cat pointer tracking scope.')
+    if (!pointer || next.scope !== trackingOptions.scope) {
+      pointer?.dispose()
+      pointer = watchPointer(element, next.scope)
+    }
+    trackingOptions = next
+  }
+
   function destroy() {
+    setPointerTracking(false)
     pause()
     destroyed = true
     for (const { detach } of attachments.values()) detach()
     element.remove()
   }
 
+  setPointerTracking(options.pointerTracking ?? false)
+  updateFacingTransform()
   render()
   container.append(element)
   if (options.autoplay !== false) resume()
   return Object.defineProperties(player, {
     element: { value: element, enumerable: true },
     attach: { value: attach, enumerable: true },
+    setPointerTracking: { value: setPointerTracking, enumerable: true },
+    setFacing: { value: setFacing, enumerable: true },
     playing: { get: () => frame !== undefined, enumerable: true },
     advance: { value: step, enumerable: true },
     pause: { value: pause },

@@ -33,6 +33,14 @@ try {
     for(let index=0;index<180;index++) cat.advance(16.67)
     assert.equal(cat.state,'run')
     assert.equal(other.state,'idle')
+    assert.equal(cat.facing, 'right')
+    const rightRun = cat.svg()
+    cat.setFacing('left')
+    assert.ok(cat.svg().includes('<g transform="matrix(-1 0 0 1 320 0)"><defs>'))
+    assert.equal(cat.state, 'run')
+    assert.equal(other.facing, 'right')
+    cat.setFacing('right')
+    assert.equal(cat.svg(), rightRun)
     assert.match(cat.svg(), /data-part="FrontLegNear"/)
     assert.doesNotMatch(cat.svg(), /data-part="(?:Whirl|PushCrate)"/)
     assert.equal(cat.play('push'),true)
@@ -47,6 +55,13 @@ try {
     const contact = cat.getAttachmentPoint('push-contact')
     assert.equal(contact.visible, true)
     assert.deepEqual(contact.matrix.slice(0, 4), [1, 0, 0, 1])
+    cat.setFacing('left')
+    assert.deepEqual(cat.getAttachmentPoint('push-contact').matrix, [
+      -1, 0, 0, 1, 2 * cat.anchor[0] - contact.matrix[4], contact.matrix[5],
+    ])
+    assert.deepEqual(createBlackCat({ facing: 'left' }).getAttachmentPoint('ground').matrix.slice(4), cat.anchor)
+    assert.throws(() => cat.setFacing('up'), RangeError)
+    assert.equal(cat.facing, 'left')
     assert.equal(other.getAttachmentPoint('push-contact').visible, false)
     assert.deepEqual(other.getAttachmentPoint('ground').matrix.slice(4), other.anchor)
     assert.throws(() => other.getAttachmentPoint('missing'), RangeError)
@@ -55,6 +70,12 @@ try {
     sitting.play('sit')
     sitting.advance(200)
     assert.notDeepEqual(sitting.getAttachmentPoint('head-top').matrix, head.matrix)
+    const transition = sitting.svg()
+    const target = sitting.destination
+    sitting.setFacing('left')
+    assert.equal(sitting.destination, target)
+    sitting.setFacing('right')
+    assert.equal(sitting.svg(), transition)
     assert.equal(cat.play('hug-star'),true)
     cat.advance(2400)
     assert.equal(cat.state,'hug-star')
@@ -72,8 +93,13 @@ try {
   execFileSync(process.execPath, ['consumer.mjs'], { cwd: consumer, stdio: 'inherit' })
 
   await writeFile(join(consumer, 'consumer.ts'), `
-    import { createBlackCat, mountBlackCat, type AttachmentPoint, type MountedBlackCat } from '@jachy/black-cat'
-    const cat: MountedBlackCat = mountBlackCat('#cat')
+    import { createBlackCat, mountBlackCat, type AttachmentPoint, type Facing, type MountedBlackCat, type PointerTrackingOptions } from '@jachy/black-cat'
+    const facing: Facing = 'left'
+    const pointerTracking: PointerTrackingOptions = { scope: 'window', eyes: 1 }
+    const cat: MountedBlackCat = mountBlackCat('#cat', { facing, pointerTracking })
+    cat.setFacing('right')
+    cat.setPointerTracking({ head: 0 })
+    cat.setPointerTracking(false)
     cat.play('jump')
     const ball = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
     const detach = cat.attach('push-contact', ball, { layer: 'front' })
@@ -142,6 +168,7 @@ async function verifyBrowser(runtime) {
       if (window.cat.state !== 'idle' || window.cat.element.querySelector('[data-part="Whirl"]')) throw new Error('Paused advance did not update the mounted SVG.')
     })
     await verifyAttachments(page)
+    await verifyPointerTracking(page)
     await page.evaluate(() => {
       window.cat.destroy()
       window.other.destroy()
@@ -153,6 +180,70 @@ async function verifyBrowser(runtime) {
     await browser.close()
     if (server.listening) await new Promise(resolve => server.close(resolve))
   }
+}
+
+async function verifyPointerTracking(page) {
+  await page.evaluate(async () => {
+    const checks = []
+    const { mountBlackCat } = await import('@jachy/black-cat')
+    const host = document.createElement('div')
+    host.style.width = '480px'
+    document.body.append(host)
+    const cat = mountBlackCat(host, { facing: 'left', autoplay: false, pointerTracking: true })
+    const control = mountBlackCat(host, { autoplay: false })
+    const hat = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+    cat.attach('head-top', hat)
+    const transform = (player, part) => player.element.querySelector(`[data-part="${part}"] > path`).getAttribute('transform')
+    const head = () => cat.getAttachmentPoint('head-top').matrix
+    const move = (target, x, y) => {
+      const point = new DOMPoint(x, y).matrixTransform(cat.element.getScreenCTM())
+      target.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: point.x, clientY: point.y, bubbles: true }))
+    }
+    const step = (milliseconds) => { cat.advance(milliseconds); control.advance(milliseconds) }
+    const eyesDiffer = () => transform(cat, 'PupilLeft') !== transform(control, 'PupilLeft')
+    const headsDiffer = () => transform(cat, 'Head') !== transform(control, 'Head')
+    const pupilScreenX = player => {
+      const pupil = player.element.querySelector('[data-part="PupilLeft"] > path')
+      const bounds = pupil.getBBox()
+      const screenPoint = new DOMPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2).matrixTransform(pupil.getScreenCTM())
+      return screenPoint.x - player.element.getBoundingClientRect().left
+    }
+    checks.push([cat.element.children[1].getAttribute('transform') === 'matrix(-1 0 0 1 320 0)', 'left-facing mount renders its initial direction'])
+    control.setFacing('left')
+
+    const frozen = cat.svg()
+    move(window, 0, 0)
+    step(300)
+    checks.push([!eyesDiffer() && !headsDiffer(), 'element scope ignores an outside event'])
+    const before = cat.svg(), beforeHead = head().join()
+    move(cat.element, 0, 0)
+    checks.push([cat.svg() === before && frozen !== before, 'paused frame advances only when stepped'])
+    step(300)
+    checks.push([eyesDiffer() && headsDiffer(), 'tracking moves both eyes and head'])
+    checks.push([pupilScreenX(cat) < pupilScreenX(control), 'left-facing cat tracks toward screen left'])
+    checks.push([head().join() !== beforeHead && cat.svg().includes(transform(cat, 'Head')), 'mounted and string render share tracking'])
+    checks.push([hat.parentNode.getAttribute('transform') === `matrix(${head().map(value => Number(value.toFixed(4))).join(' ')})`, 'head attachment uses tracked pose'])
+    checks.push([transform(cat, 'FrontLegNear') === transform(control, 'FrontLegNear'), 'tracking leaves the paws in place'])
+
+    cat.setPointerTracking({ head: 0, scope: 'window' })
+    move(window, 0, 0)
+    step(2100)
+    checks.push([eyesDiffer() && !headsDiffer(), 'window scope and independent eye strength'])
+    window.dispatchEvent(new Event('blur'))
+    step(2100)
+    checks.push([!eyesDiffer() && !headsDiffer(), 'blur clears the target'])
+    move(window, 0, 0)
+    step(300)
+    cat.setPointerTracking(false)
+    step(2100)
+    move(window, 320, 250)
+    step(300)
+    checks.push([!eyesDiffer() && !headsDiffer(), 'disable releases tracking and removes the listener'])
+    cat.destroy()
+    control.destroy()
+    host.remove()
+    for (const [ok, label] of checks) if (!ok) throw new Error(label)
+  })
 }
 
 async function verifyAttachments(page) {
@@ -205,6 +296,17 @@ async function verifyAttachments(page) {
       verifyContact()
     }
     require(visible(), 'The loop must hold the ball')
+    const rightPaw = cat.element.querySelector('[data-part="FrontLegNear"] path')
+    const rightLocal = rightPaw.getAttribute('transform')
+    const rightContact = cat.getAttachmentPoint('push-contact').matrix[4]
+    cat.setFacing('left')
+    require(!cat.playing && cat.state === 'spin-push', 'Turning a paused cat must not advance playback')
+    require(rightPaw.isConnected && rightPaw.getAttribute('transform') === rightLocal, 'Turning should preserve the mounted frame')
+    require(cat.getAttachmentPoint('push-contact').matrix[4] === 320 - rightContact, 'The contact must reflect across the anchor')
+    require(other.facing === 'right', 'Turning one cat changed the other instance')
+    verifyContact()
+    cat.setFacing('right')
+    verifyContact()
     require(hat.parentNode.getAttribute('transform') !== idleHat, 'Hat did not follow the head')
     require(ball.parentNode === group && ball.isConnected && !other.element.contains(ball), 'The original ball must survive redraws')
     ball.dispatchEvent(new Event('click'))

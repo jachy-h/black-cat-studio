@@ -1,13 +1,18 @@
+import { advancePointerTracking, applyPointerTracking, pointerTrackingDefaults, type PointerTrackingFrame } from '../packages/animation-core/pointer-tracking.ts'
 import { Behavior } from '../packages/animation-core/state-machine.ts'
-import { drawSvg } from '../packages/svg-renderer/index.ts'
+import { drawSvg, facingTransform, matrixString, type Facing } from '../packages/svg-renderer/index.ts'
+import { watchPointer } from '../packages/svg-renderer/pointer-input.ts'
 import { defaultProject as project } from './project'
 import './landing.css'
 
 const playground = document.querySelector<HTMLElement>('[data-player]')!
 const stage = document.querySelector<SVGSVGElement>('#cat')!
+const character = document.querySelector<SVGGElement>('#cat-character')!
 const status = document.querySelector<HTMLOutputElement>('#cat-status')!
 const playback = document.querySelector<HTMLButtonElement>('#playback')!
 const reset = document.querySelector<HTMLButtonElement>('#reset')!
+const faceLeft = document.querySelector<HTMLButtonElement>('#face-left')!
+const tracking = document.querySelector<HTMLButtonElement>('#pointer-tracking')!
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-move]')]
 const labels = new Map(buttons.map(button => [button.dataset.move!, button.textContent!.trim()]))
 const states = new Map(project.graph.states.map(state => [state.id, state]))
@@ -20,11 +25,14 @@ let gesture: { id: string; remaining: number } | undefined
 let frame: number | undefined
 let previousTime: number | undefined
 let lastSvg = ''
+let facing: Facing = 'right'
+let pointer: ReturnType<typeof watchPointer> | undefined
+let trackingFrame: PointerTrackingFrame | undefined
 
-function paint() {
-  const markup = drawSvg(project.rig, actor.sample(), 'landing-cat')
+function paint(pose = actor.sample()) {
+  const markup = drawSvg(project.rig, applyPointerTracking(pose, trackingFrame), 'landing-cat')
   if (markup !== lastSvg) {
-    stage.innerHTML = markup
+    character.innerHTML = markup
     lastSvg = markup
   }
   const selected = waiting ?? gesture?.id ?? actor.destination
@@ -63,8 +71,12 @@ function tick(now: number) {
     }
   }
   startGesture()
+  const pose = actor.sample()
+  if (pointer || trackingFrame) {
+    trackingFrame = advancePointerTracking(trackingFrame, actor, pose, pointer?.point(character), pointerTrackingDefaults, elapsed)
+  }
   frame = window.requestAnimationFrame(tick)
-  paint()
+  paint(pose)
 }
 
 function setPlaying(next: boolean) {
@@ -102,13 +114,33 @@ for (const button of buttons) {
 }
 playback.disabled = false
 playback.addEventListener('click', () => setPlaying(frame === undefined))
+faceLeft.disabled = false
+faceLeft.addEventListener('click', () => {
+  facing = facing === 'right' ? 'left' : 'right'
+  const transform = facingTransform(project.rig, facing)
+  if (transform) character.setAttribute('transform', matrixString(transform))
+  else character.removeAttribute('transform')
+  faceLeft.setAttribute('aria-pressed', String(facing === 'left'))
+})
+tracking.disabled = false
+tracking.addEventListener('click', () => {
+  if (pointer) {
+    pointer.dispose()
+    pointer = undefined
+  } else {
+    pointer = watchPointer(stage, pointerTrackingDefaults.scope)
+  }
+  tracking.setAttribute('aria-pressed', String(Boolean(pointer)))
+})
 reset.disabled = false
 reset.addEventListener('click', () => {
   waiting = undefined
   gesture = undefined
   actor.overlayIds = []
-  if (frame === undefined) actor = new Behavior(project)
-  else actor.trigger(project.graph.initial)
+  if (frame === undefined) {
+    actor = new Behavior(project)
+    trackingFrame = undefined
+  } else actor.trigger(project.graph.initial)
   paint()
 })
 motion.addEventListener('change', event => { if (event.matches) setPlaying(false) })

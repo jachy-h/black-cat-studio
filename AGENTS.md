@@ -22,6 +22,11 @@
 - 从 `packages/animation-core/` 导入采样和状态机，从 `packages/svg-renderer/` 导入 SVG 输出。核心包不得依赖 Vue 或 DOM。
 - 下游项目通过 `@jachy/black-cat` 使用角色。运行 `pnpm runtime:pack` 将工作台的角色与动画打进运行时包，并用 `pnpm test:runtime` 验证安装后的效果。对外升级时先登录 npm，再从根目录执行 `npm run pub`：默认递增 patch 版本，依次运行测试、构建、更新 `package.json` 并发布，不会自动提交或推送 git。需要 minor、major 或指定版本时用 `npm run pub -- minor`、`npm run pub -- 0.4.0`；发布前可用 `npm run pub -- --dry-run` 预演。
 
+## 展示页
+
+- 每次新增动作、行为或造型，都要在同一次改动中为首页展示页（`/`）补上对应演示。动作提供试玩入口，行为提供可操作的入口或可复现的触发方式，造型提供可直接查看的预览。过渡可以通过切换相关动作来演示。
+- 验收时用桌面和窄屏打开首页，确认能找到新增内容并看到实际效果。涉及试玩交互或排版时，运行 `pnpm test:landing`。
+
 ## 验证
 
 执行 `pnpm test` 和 `pnpm build`。运行 `pnpm dev` 后，用「角色对照」对齐原图，检查近远眼、耳尖、脚底、尾根和过渡中间帧。浏览器测试与基准更新命令见 [README](README.md)。只在造型变更经核对后更新对应的关键帧基准。

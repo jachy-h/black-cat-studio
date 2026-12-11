@@ -278,12 +278,44 @@ try {
   await click('测试转换')
   await page.locator('.graph-preview').getByText('Sleep → Lie → Idle → Run').waitFor()
   await click('行为实验场')
+  const facing = page.getByRole('combobox', { name: '朝向' })
+  assert.equal(await facing.inputValue(), 'right')
+  const lab = page.locator('.lab-stage svg')
+  const character = lab.locator('g:has(> [data-part="Head"])')
+  await facing.focus()
+  assert.ok(await facing.evaluate(select => select.matches(':focus-visible')))
+  await facing.selectOption('left')
+  assert.equal(await character.getAttribute('transform'), 'matrix(-1 0 0 1 320 0)')
+  const tracking = page.getByRole('checkbox', { name: '跟随鼠标' })
+  assert.equal(await tracking.isChecked(), false)
+  await tracking.check()
+  const headStrength = page.getByRole('slider', { name: '头部强度' })
+  assert.equal(await headStrength.inputValue(), '0.5')
+  await headStrength.press('Home')
+  assert.equal(await headStrength.inputValue(), '0')
+  const pupil = () => page.locator('.lab-stage [data-part="PupilLeft"] > path').getAttribute('transform')
+  const [right, top] = await lab.evaluate(svg => {
+    const { x, y } = new DOMPoint(294, 36).matrixTransform(svg.getScreenCTM())
+    return [x, y]
+  })
+  const restingX = matrixValues(await pupil())[4]
+  await page.mouse.move(right, top)
+  await page.waitForFunction(x => {
+    const value = document.querySelector('.lab-stage [data-part="PupilLeft"] > path')?.getAttribute('transform')
+    return value && Number(value.match(/-?\d+(?:\.\d+)?/g)[4]) < x - 1
+  }, restingX)
+  await tracking.uncheck()
   const actions=page.locator('.behavior-buttons').first()
   await click('Jump',actions)
   await page.waitForTimeout(185)
   await click('Run',actions)
   await page.locator('.graph-readout').getByText('Jump → Idle → Run',{exact:false}).waitFor()
+  assert.equal(await character.getAttribute('transform'), 'matrix(-1 0 0 1 320 0)')
+  await facing.selectOption('right')
+  assert.equal(await character.getAttribute('transform'), null)
+  assert.equal(await page.locator('.graph-readout strong').first().textContent(), 'Run')
   await page.setViewportSize({width:420,height:860})
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),420)
   await click('动画工作台')
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),420)
   const legacy=structuredClone(full)
@@ -318,7 +350,7 @@ try {
   assert.ok(migrated.graph.edges.some(edge=>edge.from==='sit'&&edge.to==='hug-star'))
 
   assert.deepEqual(errors,[])
-  process.stdout.write('Browser checks passed: transform handles, tail seams, saved-project upgrades, editing, reference overlay, transition routing and transparent exports.\n')
+  process.stdout.write('Browser checks passed: transform handles, tail seams, saved-project upgrades, editing, reference overlay, transition routing, facing, pointer tracking and transparent exports.\n')
 } finally {
   await browser.close()
 }

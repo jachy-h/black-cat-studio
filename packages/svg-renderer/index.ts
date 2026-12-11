@@ -1,23 +1,17 @@
-import type { Patch, Point, Pose, Rig } from '../animation-core/types.ts'
+import { localTransform, multiply, translate, transformPoint, type Matrix } from '../animation-core/transforms.ts'
+import type { Point, Pose, Rig } from '../animation-core/types.ts'
 
-type Matrix = [number, number, number, number, number, number]
+export { transformPoint }
+export type Facing = 'left' | 'right'
+
+export function facingTransform(rig: Pick<Rig, 'anchor'>, facing: Facing): Matrix | undefined {
+  if (facing === 'left') return [-1, 0, 0, 1, 2 * rig.anchor[0], 0]
+}
+
 const identity: Matrix = [1, 0, 0, 1, 0, 0]
 const n = (value: number) => Number(value.toFixed(4))
 const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
-const multiply = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix =>
-  [a*g+c*h, b*g+d*h, a*i+c*j, b*i+d*j, a*k+c*l+e, b*k+d*l+f]
-const translate = ([x, y]: Point): Matrix => [1, 0, 0, 1, x, y]
-export const transformPoint = ([a,b,c,d,e,f]: readonly [...Matrix], [x,y]: Point): Point => [a*x+c*y+e,b*x+d*y+f]
 export const matrixString = (m: readonly [...Matrix]) => `matrix(${m.map(n).join(' ')})`
-
-function localTransform(patch: Patch) {
-  const [x, y] = patch.pivot as Point
-  const position = patch.position as Point
-  const [sx, sy] = patch.scale as Point
-  const angle = (patch.rotation as number) * Math.PI / 180
-  const cos = Math.cos(angle), sin = Math.sin(angle)
-  return multiply(multiply(translate([x + position[0], y + position[1]]), [cos*sx, sin*sx, -sin*sy, cos*sy, 0, 0]), translate([-x,-y]))
-}
 
 export function tailPath(points: Point[]) {
   if (points.length !== 4) return ''
@@ -87,6 +81,9 @@ export function drawSvgParts(parts: ReturnType<typeof geometry>, prefix?: string
   return `<defs>${definitions.join('')}</defs>${paths.join('')}`
 }
 
-export function svgDocument(rig: Rig, pose: Pose, prefix?: string) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rig.width} ${rig.height}" width="${rig.width}" height="${rig.height}">${drawSvg(rig, pose, prefix)}</svg>`
+export function svgDocument(rig: Rig, pose: Pose, prefix?: string, facing: Facing = 'right') {
+  const drawing = drawSvg(rig, pose, prefix)
+  const transform = facingTransform(rig, facing)
+  const content = transform ? `<g transform="${matrixString(transform)}">${drawing}</g>` : drawing
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rig.width} ${rig.height}" width="${rig.width}" height="${rig.height}">${content}</svg>`
 }

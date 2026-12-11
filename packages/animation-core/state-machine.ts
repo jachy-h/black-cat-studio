@@ -61,9 +61,8 @@ export class Behavior {
   get transitioning() { return this.active?.edge }
   private clip(id?: string) { return this.project.clips.find(clip => clip.id === id) }
 
-  private statePose(state: State, time: number, action?: Clip, overlays: string[] = []) {
-    const main = action ?? this.clip(state.clip)
-    const layers: Layer[] = main ? [{ clip: main, time }] : []
+  private stateLayers(state: State, time: number, overlays: string[]): Layer[] {
+    const layers: Layer[] = []
     const manual = overlays.flatMap(id => {
       const clip = this.clip(id)
       if (!clip || (clip.startPose === 'run' && state.id !== 'run')) return []
@@ -80,7 +79,24 @@ export class Behavior {
       layers.push({ clip, time, weight: clip.layer === 3 ? 1 - expressionWeight : 1 })
     }
     layers.push(...manual)
+    return layers
+  }
+
+  private statePose(state: State, time: number, action?: Clip, overlays: string[] = []) {
+    const main = action ?? this.clip(state.clip)
+    const layers = this.stateLayers(state, time, overlays)
+    if (main) layers.unshift({ clip: main, time })
     return applyLayers(resolvePose(this.project, state.pose), layers)
+  }
+
+  get actionLayers(): readonly Layer[] {
+    const layers = this.stateLayers(this.current, this.time, this.overlayIds)
+    if (this.action) {
+      const fade = Math.min(actionBlend, this.action.duration / 2)
+      const weight = ease(clamp(Math.min(this.time, this.action.duration - this.time) / fade), 'inOut')
+      layers.push({ clip: this.action, time: this.time, weight })
+    }
+    return layers
   }
 
   sample(): Pose {

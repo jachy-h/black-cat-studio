@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { drawSvg, geometry } from '../../packages/svg-renderer'
+import { drawSvg, facingTransform, geometry, matrixString, type Facing } from '../../packages/svg-renderer'
 import type { Point, Pose, Rig } from '../../packages/animation-core/types'
 import { dragTransform, transformPoint, type TransformChannel, type TransformHandle, type TransformValues } from '../transform'
 const props = withDefaults(defineProps<{
  rig: Rig; pose: Pose; selected?: string; clean?: boolean; guides?: boolean; bones?: boolean;
  bg?: string; zoom?: number; tool?: string; ghosts?: Pose[]; reference?: string; referencePose?: string;
- referenceOpacity?: number; label?: string; onlyReference?: boolean;
-}>(), { selected:'', bg:'checker', zoom:1, tool:'select', referencePose:'stand', referenceOpacity:.46 })
+ referenceOpacity?: number; label?: string; onlyReference?: boolean; facing?: Facing;
+}>(), { selected:'', bg:'checker', zoom:1, tool:'select', referencePose:'stand', referenceOpacity:.46, facing:'right' })
 const emit = defineEmits<{
  select:[part:string]; transformStart:[part:string,channel:TransformChannel]
  transformPreview:[delta:TransformValues]; transformEnd:[]; transformCancel:[]
@@ -26,6 +26,12 @@ const scaleAxes = computed(() => {
 const pivotById = computed(() => Object.fromEntries(pivots.value.map(part=>[part.id,part.pivot])))
 const view = ref<SVGSVGElement>()
 const camera = ref<SVGGElement>()
+const character = ref<SVGGElement>()
+const characterTransform = computed(() => {
+ const transform = facingTransform(props.rig, props.facing)
+ return transform ? matrixString(transform) : undefined
+})
+defineExpose({ view, character })
 type TransformDrag = {
  pointer: number; handle: TransformHandle; inverse: DOMMatrix; start: Point; pivot: Point;
  local: DOMMatrix; scale: Point; screenStart: Point; moved: boolean
@@ -110,7 +116,7 @@ function choose(event:MouseEvent) {
      <template v-if="!clean">
       <g v-for="(ghost,index) in ghosts" :key="index" :opacity="index ? .15 : .23" class="onion" v-html="drawSvg(rig,ghost,`ghost-${index}`)"/>
      </template>
-     <g v-if="!onlyReference" v-html="svg"/>
+     <g v-if="!onlyReference" ref="character" :transform="characterTransform" v-html="svg"/>
      <image v-if="(!clean || onlyReference) && refHref" :x="refBox[0]" :y="refBox[1]" :width="refBox[2]" :height="refBox[3]" :href="refHref" :opacity="referenceOpacity" class="reference-overlay"/>
      <g v-if="bones && !clean" class="bone-layer">
       <template v-for="part in pivots" :key="part.id">

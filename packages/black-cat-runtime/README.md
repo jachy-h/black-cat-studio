@@ -41,6 +41,33 @@ cat.setExpression('curious')
 
 从 0.3.2 起，`cat.play('hug-star')` 进入「抱星星」坐姿，星星会一直抱在胸前；切换到其他状态时自动放下。
 
+## 切换朝向
+
+```ts
+const cat = mountBlackCat('#cat', { facing: 'left' })
+cat.play('run')
+cat.setFacing('right')
+```
+
+`mountBlackCat` 和 `createBlackCat` 都接受 `facing: 'left' | 'right'`，默认朝右。用 `cat.facing` 读取当前朝向。调用 `cat.setFacing()` 会立即切换当前帧的朝向，继续当前动作、过渡和表情。暂停时也可以切换。
+
+朝左时，小猫和挂点一起沿脚底锚点镜像。挂点矩阵也会翻转道具的局部横轴。比如挂在前爪上的球会随爪子换边。开启鼠标跟随后，小猫会继续看向屏幕上的指针。
+
+## 跟随鼠标
+
+```ts
+const cat = mountBlackCat('#cat', {
+  pointerTracking: { eyes: 1, head: 0.5, scope: 'element' },
+})
+
+cat.setPointerTracking({ head: 0 }) // 只用眼睛跟随
+cat.setPointerTracking(false)      // 收回视线和头部偏移
+```
+
+跟随默认关闭。`true` 开启并采用预设（眼睛 1、头部 0.5、范围 `'element'`）。传入配置对象时，只更新指定的选项。眼睛和头部强度分别接受 0 至 1。将范围设为 `'window'` 可监听整个页面。离开监听范围或窗口失焦后，跟随偏移会平滑收回。
+
+站立待机、坐姿和趴姿可以跟随，趴姿的头部幅度更小。已有动作与表情优先控制各自的部件。暂停时画面保持在当前帧，调用 `advance(milliseconds)` 仍可手动推进动画和跟随。
+
 ## 挂载自己的 SVG 道具
 
 从 0.4.0 起，`cat.attach(name, node)` 可把一个 SVG 元素挂到角色上。把道具的接触位置画在它自己的坐标原点。

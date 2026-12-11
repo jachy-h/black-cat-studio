@@ -8,7 +8,7 @@
 
 <https://jachy-h.github.io/black-cat-studio/>
 
-- 宣传页：可试玩 18 个动作，支持暂停、继续和复位。
+- 宣传页：可试玩 18 个动作，支持左右转向、暂停、继续、复位和鼠标跟随。跟随默认关闭。
 - 工作台：`/studio.html`，编辑姿态、动画、状态机并导出 SVG、PNG 和精灵图。
 
 
@@ -39,6 +39,8 @@ cat.play('run')
 ```
 
 从 0.4.0 起，可以用 `cat.attach('push-contact', svgElement)` 给「推东西」加道具，或用 `head-top`、`ground` 加帽子和影子。用法见[运行时文档](packages/black-cat-runtime/README.md#挂载自己的-svg-道具)。
+
+在「行为实验场」开启「跟随鼠标」即可试调眼睛和头部的幅度。网页集成时可用 `mountBlackCat('#cat', { pointerTracking: true })` 开启。详细配置见[运行时文档](packages/black-cat-runtime/README.md#跟随鼠标)。
 
 ## 发布
 

@@ -39,12 +39,16 @@
                 <div class="stage-art">
                   <div class="floor" aria-hidden="true"></div>
                   <svg id="cat" viewBox="0 0 320 260" role="img" aria-label="金色眼睛的墨黑小猫">
-                    <image href="/assets/character/black-cat.svg" width="320" height="260" />
+                    <g id="cat-character">
+                      <image href="/assets/character/black-cat.svg" width="320" height="260" />
+                    </g>
                   </svg>
                 </div>
                 <div class="transport">
                   <output id="cat-status" aria-live="polite">站立</output>
                   <div>
+                    <button type="button" id="face-left" aria-pressed="false" disabled>朝左</button>
+                    <button type="button" id="pointer-tracking" aria-pressed="false" disabled>跟随鼠标</button>
                     <button type="button" id="reset" disabled>复位</button>
                     <button type="button" id="playback" disabled>暂停</button>
                   </div>
