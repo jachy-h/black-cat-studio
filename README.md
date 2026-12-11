@@ -38,6 +38,8 @@ const cat = mountBlackCat('#cat')
 cat.play('run')
 ```
 
+从 0.4.0 起，可以用 `cat.attach('push-contact', svgElement)` 给「推东西」加道具，或用 `head-top`、`ground` 加帽子和影子。用法见[运行时文档](packages/black-cat-runtime/README.md#挂载自己的-svg-道具)。
+
 ## 发布
 
 登录 npm 后，在根目录执行：

@@ -1,6 +1,7 @@
 import { project } from 'virtual:black-cat-project'
 import { Behavior } from '../animation-core/state-machine.ts'
-import { drawSvg, svgDocument } from '../svg-renderer/index.ts'
+import { drawSvgParts, geometry, matrixString, svgDocument } from '../svg-renderer/index.ts'
+import { attachmentLayers, attachmentPoint } from './attachment-points.ts'
 
 export interface BlackCatOptions {
   initialState?: string
@@ -9,6 +10,17 @@ export interface BlackCatOptions {
 export interface AnimationEvent {
   name: string
   time: number
+}
+
+export type AttachmentName = 'push-contact' | 'head-top' | 'ground'
+
+export interface AttachmentPoint {
+  readonly matrix: readonly [a: number, b: number, c: number, d: number, x: number, y: number]
+  readonly visible: boolean
+}
+
+export interface AttachmentOptions {
+  layer?: 'front' | 'back'
 }
 
 export interface BlackCat {
@@ -24,6 +36,7 @@ export interface BlackCat {
   setLayer(clip: string, enabled?: boolean): boolean
   setFlag(name: string, enabled?: boolean): void
   advance(milliseconds: number): readonly AnimationEvent[]
+  getAttachmentPoint(name: AttachmentName): AttachmentPoint
   svg(): string
 }
 
@@ -36,6 +49,7 @@ export interface MountOptions extends BlackCatOptions {
 export interface MountedBlackCat extends BlackCat {
   readonly element: SVGSVGElement
   readonly playing: boolean
+  attach(name: AttachmentName, node: SVGElement, options?: AttachmentOptions): () => void
   pause(): void
   resume(): void
   destroy(): void
@@ -45,7 +59,13 @@ const states = Object.freeze(project.graph.states.map(state => state.id))
 const size = Object.freeze([project.rig.width, project.rig.height] as const)
 const anchor = Object.freeze([...project.rig.anchor] as const)
 const clips = new Map(project.clips.map(clip => [clip.id, clip]))
+const svgNamespace = 'http://www.w3.org/2000/svg'
+const attachedNodes = new WeakMap<SVGElement, () => void>()
 let instance = 0
+
+function checkAttachmentName(name: AttachmentName) {
+  if (!Object.hasOwn(attachmentLayers, name)) throw new RangeError(`Unknown Black Cat attachment point: "${name}".`)
+}
 
 function createPlayer({ initialState = project.graph.initial }: BlackCatOptions) {
   if (!states.includes(initialState)) throw new Error(`Unknown Black Cat state: "${initialState}".`)
@@ -111,6 +131,10 @@ function createPlayer({ initialState = project.graph.initial }: BlackCatOptions)
       behavior.advance(milliseconds)
       return behavior.events
     },
+    getAttachmentPoint(name) {
+      checkAttachmentName(name)
+      return attachmentPoint(name, geometry(project.rig, behavior.sample()), behavior)
+    },
     svg() { return svgDocument(project.rig, behavior.sample()) },
   }
   return { player, behavior }
@@ -126,7 +150,8 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
   const page = container.ownerDocument.defaultView
   if (!page) throw new Error('Black Cat requires a browser document to mount.')
   const { player, behavior } = createPlayer(options)
-  const element = container.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  const document = container.ownerDocument
+  const element = document.createElementNS(svgNamespace, 'svg')
   const [width, height] = size
   element.setAttribute('viewBox', `0 0 ${width} ${height}`)
   element.setAttribute('width', String(width))
@@ -137,6 +162,13 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
   element.style.width = '100%'
   element.style.height = 'auto'
 
+  const layers = {
+    back: document.createElementNS(svgNamespace, 'g'),
+    character: document.createElementNS(svgNamespace, 'g'),
+    front: document.createElementNS(svgNamespace, 'g'),
+  }
+  element.append(layers.back, layers.character, layers.front)
+  const attachments = new Map<SVGGElement, { name: AttachmentName; detach: () => void }>()
   const prefix = `black-cat-player-${++instance}`
   const advance = player.advance
   let lastFrame = ''
@@ -145,11 +177,46 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
   let destroyed = false
 
   function render() {
-    const svg = drawSvg(project.rig, behavior.sample(), prefix)
+    const parts = geometry(project.rig, behavior.sample())
+    const svg = drawSvgParts(parts, prefix)
     if (svg !== lastFrame) {
-      element.innerHTML = svg
+      layers.character.innerHTML = svg
       lastFrame = svg
     }
+    const points = new Map<AttachmentName, AttachmentPoint>()
+    for (const [group, { name }] of attachments) {
+      const point = points.get(name) ?? attachmentPoint(name, parts, behavior)
+      points.set(name, point)
+      placeAttachment(group, point)
+    }
+  }
+
+  function placeAttachment(group: SVGGElement, { matrix, visible }: AttachmentPoint) {
+    group.setAttribute('transform', matrixString(matrix))
+    if (visible) group.removeAttribute('display')
+    else group.setAttribute('display', 'none')
+  }
+
+  function attach(name: AttachmentName, node: SVGElement, { layer = attachmentLayers[name] }: AttachmentOptions = {}) {
+    checkAttachmentName(name)
+    if (destroyed) throw new Error('Cannot attach an SVG node to a destroyed Black Cat.')
+    if (layer !== 'front' && layer !== 'back') throw new RangeError(`Unknown Black Cat attachment layer: "${layer}".`)
+    if (node.namespaceURI !== svgNamespace || node.contains(element)) throw new TypeError('Black Cat attachments require an SVG node that can be moved into the player.')
+
+    const group = document.createElementNS(svgNamespace, 'g')
+    placeAttachment(group, player.getAttachmentPoint(name))
+    attachedNodes.get(node)?.()
+    group.append(node)
+    layers[layer].append(group)
+    function detach() {
+      if (!attachments.delete(group)) return
+      attachedNodes.delete(node)
+      if (node.parentNode === group) node.remove()
+      group.remove()
+    }
+    attachments.set(group, { name, detach })
+    attachedNodes.set(node, detach)
+    return detach
   }
 
   function step(milliseconds: number) {
@@ -180,6 +247,7 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
   function destroy() {
     pause()
     destroyed = true
+    for (const { detach } of attachments.values()) detach()
     element.remove()
   }
 
@@ -188,6 +256,7 @@ export function mountBlackCat(target: Element | string, options: MountOptions = 
   if (options.autoplay !== false) resume()
   return Object.defineProperties(player, {
     element: { value: element, enumerable: true },
+    attach: { value: attach, enumerable: true },
     playing: { get: () => frame !== undefined, enumerable: true },
     advance: { value: step, enumerable: true },
     pause: { value: pause },

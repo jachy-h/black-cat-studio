@@ -7,8 +7,8 @@ const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&am
 const multiply = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix =>
   [a*g+c*h, b*g+d*h, a*i+c*j, b*i+d*j, a*k+c*l+e, b*k+d*l+f]
 const translate = ([x, y]: Point): Matrix => [1, 0, 0, 1, x, y]
-const point = ([a,b,c,d,e,f]: Matrix, [x,y]: Point): Point => [a*x+c*y+e,b*x+d*y+f]
-const matrixString = (m: Matrix) => `matrix(${m.map(n).join(' ')})`
+export const transformPoint = ([a,b,c,d,e,f]: readonly [...Matrix], [x,y]: Point): Point => [a*x+c*y+e,b*x+d*y+f]
+export const matrixString = (m: readonly [...Matrix]) => `matrix(${m.map(n).join(' ')})`
 
 function localTransform(patch: Patch) {
   const [x, y] = patch.pivot as Point
@@ -55,7 +55,7 @@ export function geometry(rig: Rig, pose: Pose) {
     const entry = world(part.id)
     const controlPoints = patch.controlPoints as Point[] | undefined
     const path = controlPoints ? tailPath(controlPoints) : patch.path as string | undefined
-    return { ...part, ...entry, path, z: Number(patch.z), pivot: point(entry.matrix, patch.pivot as Point), controls: controlPoints?.map(control => point(entry.matrix, control)) }
+    return { ...part, ...entry, path, z: Number(patch.z), pivot: transformPoint(entry.matrix, patch.pivot as Point), controls: controlPoints?.map(control => transformPoint(entry.matrix, control)) }
   })
 }
 
@@ -69,7 +69,10 @@ function clipPrefix(parts: ReturnType<typeof geometry>) {
 }
 
 export function drawSvg(rig: Rig, pose: Pose, prefix?: string, selected = '') {
-  const parts = geometry(rig, pose)
+  return drawSvgParts(geometry(rig, pose), prefix, selected)
+}
+
+export function drawSvgParts(parts: ReturnType<typeof geometry>, prefix?: string, selected = '') {
   const scope = prefix ?? clipPrefix(parts)
   const definitions: string[] = []
   const paths: string[] = []

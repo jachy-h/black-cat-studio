@@ -1,6 +1,6 @@
 {
   "name": "@jachy/black-cat",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "The Black Cat Studio character, animation library, and SVG player.",
   "type": "module",
   "exports": {
