@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed,nextTick,onMounted,onUnmounted,ref,watch} from 'vue'
 import {applyLayers,clamp,resolvePose} from '../packages/animation-core/sampling'
+import {characterFor,resolveAnatomy,restPose} from '../packages/animation-core/anatomy'
 import type {Category, Clip, Edge, Value} from '../packages/animation-core/types'
 import {categories,useEditor} from './editor'
 import {clone, download, editableSvg, exportFrames, framePng, importRig, json} from './files'
@@ -10,14 +11,17 @@ import Stage from './components/Stage.vue'
 import Timeline from './components/Timeline.vue'
 import Inspector from './components/Inspector.vue'
 import BehaviorPanel from './components/BehaviorPanel.vue'
+import AnatomyInspector from './components/AnatomyInspector.vue'
+import SkeletonStudio from './components/SkeletonStudio.vue'
+import MotionLab from './components/MotionLab.vue'
 
 const editor=useEditor()
 const {project,previous,next,asset,selectedPart,selectedChannel,selectedKey,time,fps,speed,playing,overlayIds,notice,dirty,mode,clip,poseAsset,track,key,basePose,pose,output,beginTransform,previewTransform,endTransform,cancelTransform,toast,commit,undo,redo,save,seek,choose,selectPart,selectTrack,toggle,modifyClip,field,setField,deleteKey,duplicateKey,moveKey,setEase,resize,upsert,removeAsset,replaceProject,importData}=editor
 const views=[
- {id:'editor',name:'动画工作台',icon:'edit'},{id:'reference',name:'角色对照',icon:'image'},{id:'graph',name:'状态机',icon:'graph'},{id:'lab',name:'行为实验场',icon:'spark'},
+ {id:'editor',name:'动画工作台',icon:'edit'},{id:'reference',name:'角色对照',icon:'image'},{id:'rig',name:'骨骼与姿态',icon:'layers'},{id:'graph',name:'状态机',icon:'graph'},{id:'lab',name:'行为实验场',icon:'spark'},
 ] as const
 const startView=new URLSearchParams(location.search).get('view')
-if (views.some(view=>view.id===startView)) mode.value=startView as typeof mode.value
+if (startView==='motion' || views.some(view=>view.id===startView)) mode.value=startView as typeof mode.value
 watch(mode,value=>{
  if(value!=='editor') playing.value=false
  const url=new URL(location.href)
@@ -47,13 +51,30 @@ const importedReference=computed(()=>project.value.reference??'')
 const refOpacity=ref(.48)
 const stageWrap=ref<HTMLElement>()
 const referenceFrame=ref('stand'), compare=ref(true)
+const anatomyView=ref(false), anatomySelection=ref('Body')
+const anatomyRegions=computed(()=>{
+ const character=characterFor(project.value)
+ return character ? resolveAnatomy(project.value.rig,character.anatomy) : []
+})
+const selectedRegion=computed(()=>anatomyView.value
+ ? anatomyRegions.value.find(item=>item.region.id===anatomySelection.value) ?? anatomyRegions.value[0]
+ : undefined)
+watch(referenceFrame,id=>{ if(id!=='stand') anatomyView.value=false })
+function toggleAnatomy() {
+ if (anatomyView.value) referenceFrame.value='stand'
+}
+function selectRegionByPart(part:string) {
+ if (!anatomyView.value) return
+ const region=anatomyRegions.value.find(item=>item.region.id===part && item.region.part===part)
+ if (region) anatomySelection.value=region.region.id
+}
 const refPresets=[{id:'stand',name:'站立'},{id:'sit',name:'坐姿'},{id:'lie',name:'趴卧'},{id:'curl',name:'蜷缩'},{id:'run',name:'奔跑'}]
 const refId=(id:string)=>id==='curl'?'sleep':id
 const assetBase=import.meta.env.BASE_URL
 const referenceUrl=(id:string)=>`${assetBase}assets/references/${refId(id)}.png`
 const alignedRef=computed(()=>refPresets.some(item=>item.id===basePose.value)?basePose.value:'stand')
 const referenceFile=computed(()=>importedReference.value||referenceUrl(alignedRef.value))
-const comparisonRig=computed(()=>resolvePose(project.value,referenceFrame.value))
+const comparisonRig=computed(()=>selectedRegion.value ? restPose(project.value.rig) : resolvePose(project.value,referenceFrame.value))
 const comparisonPose=computed(()=>referenceFrame.value==='curl'
   ? applyLayers(comparisonRig.value,project.value.clips.filter(c=>c.id==='sleepy').map(clip=>({clip,time:0})))
   : comparisonRig.value)
@@ -211,7 +232,7 @@ onUnmounted(()=>{window.removeEventListener('keydown',keyboard);document.removeE
     <span class="brand-mark"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><path d="M5 14 5.4 5.9C5.5 4.7 6.3 4.5 7.2 5.2l5 4.3c1.5-.4 2.9-.4 4.4 0l4.7-4.3c.9-.7 1.8-.4 1.8.7l.4 8c1 2.5.4 5.1-1.5 6.9-2 1.8-4.5 2.5-7.7 2.5-3.4 0-6.1-.9-8-2.8C4.6 18.7 4.2 16.2 5 14Z" fill="currentColor"/><path d="M8 15.3c1.5-.5 3.7-.1 4.8 1.1-1 2.6-4.4 2.4-4.8-1.1Zm9.2 1.1c1.2-1.2 3.2-1.6 4.7-1.1-.3 3.5-3.8 3.7-4.7 1.1Z" fill="#28211d"/></svg></span>
     <span>Black Cat <strong>Studio</strong></span>
    </button>
-   <nav class="workspace-tabs" aria-label="工作区"><button v-for="view in views" :key="view.id" :class="{active:mode===view.id}" :aria-current="mode===view.id?'page':undefined" @click="mode=view.id"><Icon :name="view.icon" :size="15"/><span>{{view.name}}</span></button></nav>
+   <nav class="workspace-tabs" aria-label="工作区"><button v-for="view in views" :key="view.id" :class="{active:mode===view.id||(mode==='motion'&&view.id==='lab')}" :aria-current="mode===view.id||(mode==='motion'&&view.id==='lab')?'page':undefined" @click="mode=view.id"><Icon :name="view.icon" :size="15"/><span>{{view.name}}</span></button></nav>
    <div class="top-actions button-group">
     <template v-if="mode==='editor'">
      <button class="icon-btn desktop-action" :aria-label="playing?'工具栏暂停':'工具栏播放'" :title="playing?'暂停':'播放'" :disabled="!clip" @click="toggle"><Icon :name="playing?'pause':'play'" :size="15"/></button>
@@ -289,7 +310,18 @@ onUnmounted(()=>{window.removeEventListener('keydown',keyboard);document.removeE
     <div class="secondary-heading"><Icon name="image" :size="21"/><div><h1>角色对照</h1><p>用原图逐一核对角色轮廓、眼睛和落脚位置。</p></div></div>
     <div class="compare-grid" :class="{solo:!compare}">
      <section v-if="compare"><h2>原始造型</h2><Stage :rig="project.rig" :pose="comparisonPose" :reference="importedReference||referenceUrl(referenceFrame)" :reference-pose="referenceFrame" :reference-opacity="1" label="原始参考画布" only-reference :guides="true"/></section>
-     <section><h2>SVG 姿态</h2><Stage :rig="project.rig" :pose="comparisonPose" :guides="true" :reference="showRef?(importedReference||referenceUrl(referenceFrame)):undefined" :reference-pose="referenceFrame" :reference-opacity="refOpacity"/></section>
+     <section>
+      <h2>{{ selectedRegion ? '标准静止姿态' : 'SVG 姿态' }}</h2>
+      <Stage :rig="project.rig" :pose="comparisonPose" :guides="true" :reference="showRef?(importedReference||referenceUrl(referenceFrame)):undefined"
+       :reference-pose="referenceFrame" :reference-opacity="refOpacity" :highlight="!!selectedRegion" :selected="selectedRegion?.geometry?.id" @select="selectRegionByPart">
+       <template v-if="selectedRegion" #overlay>
+        <g class="anatomy-marker" aria-hidden="true" :transform="`translate(${project.rig.offset.join(' ')})`">
+         <circle :cx="selectedRegion.anchor[0]" :cy="selectedRegion.anchor[1]" r="3"/>
+         <path :d="`M ${selectedRegion.pivot[0]-5} ${selectedRegion.pivot[1]} h 10 M ${selectedRegion.pivot[0]} ${selectedRegion.pivot[1]-5} v 10`"/>
+        </g>
+       </template>
+      </Stage>
+     </section>
     </div>
     <div class="reference-strip" aria-label="参考姿态">
      <button v-for="item in refPresets" :key="item.id" :class="{active:referenceFrame===item.id}" @click="referenceFrame=item.id"><img :src="referenceUrl(item.id)" alt=""/><span>{{item.name}}</span></button>
@@ -301,13 +333,17 @@ onUnmounted(()=>{window.removeEventListener('keydown',keyboard);document.removeE
      <label class="toggle-row"><span>并排对照</span><input type="checkbox" class="switch" v-model="compare"/></label>
      <label class="toggle-row"><span>叠加参考图</span><input type="checkbox" class="switch" v-model="showRef"/></label>
      <label class="stack">叠加透明度 <output>{{Math.round(refOpacity*100)}}%</output><input type="range" min="0" max="1" step=".01" v-model.number="refOpacity" aria-label="叠加透明度" :disabled="!showRef"/></label>
+     <label v-if="anatomyRegions.length" class="toggle-row"><span>显示身体区域</span><input type="checkbox" class="switch" v-model="anatomyView" @change="toggleAnatomy"/></label>
+     <AnatomyInspector v-if="selectedRegion" :regions="anatomyRegions" :selected="selectedRegion.region.id" @select="anatomySelection=$event"/>
      <button class="text-btn outlined" @click="importInput?.click()"><Icon name="upload" :size="15"/>导入参考图</button>
      <button v-if="importedReference" class="text-btn outlined" @click="commit(draft=>{delete draft.reference})">恢复原始参考图</button>
      <a class="text-btn outlined" :href="`${assetBase}assets/references/original.png`" target="_blank" rel="noopener"><Icon name="image" :size="15"/>打开完整参考图</a>
     </div>
    </aside>
   </main>
-  <BehaviorPanel v-else :key="mode" :mode="mode" :project="project" @change="changeEdge"/>
+  <SkeletonStudio v-else-if="mode==='rig'" :project="project" @update="replaceProject"/>
+  <MotionLab v-else-if="mode==='motion'" :project="project" @back="mode='lab'" @save="motion=>commit(draft=>{draft.motion=motion})"/>
+  <BehaviorPanel v-else :key="mode" :mode="mode" :project="project" @change="changeEdge" @natural="mode='motion'"/>
 
   <footer class="statusbar">
    <div><span class="status-dot" :class="{dirty}"/><span>{{dirty?'有未保存的修改':'本地项目'}}</span><span class="heading-divider"/><span>小黑猫</span></div>

@@ -8,6 +8,12 @@ import { advancePointerTracking, applyPointerTracking } from '../packages/animat
 import { Behavior, findPath } from '../packages/animation-core/state-machine.ts'
 import { geometry, svgDocument } from '../packages/svg-renderer/index.ts'
 import { validate } from '../src/files.ts'
+import { blackCatCharacter } from '../packages/animation-core/anatomy.ts'
+import { prepareCharacter } from '../packages/animation-core/character.ts'
+import { gaitSpeeds, GaitMotion, motionDefaults } from '../packages/animation-core/gait.ts'
+import { NaturalController } from '../packages/animation-core/natural-controller.ts'
+import type { CatLeg } from '../packages/animation-core/skeleton.ts'
+import type { Point } from '../packages/animation-core/types.ts'
 
 const base=new URL('../public/assets/',import.meta.url)
 const read=(file:string)=>JSON.parse(readFileSync(new URL(file,base),'utf8'))
@@ -16,6 +22,73 @@ const project:Project={version:1,rig:read('character/rig.json'),poses:assets<Pos
 const clip=(id:string)=>project.clips.find(c=>c.id===id)!
 const near=(a:number,b:number,epsilon=.08)=>assert.ok(Math.abs(a-b)<epsilon,`${a} and ${b} differ by ≥ ${epsilon}`)
 const position=(pose:Pose,id:string)=>geometry(project.rig,pose).find(part=>part.id===id)!.pivot
+
+test('natural gait plants each support foot as speed changes and settles all four paws after deceleration', () => {
+  const gait = new GaitMotion(prepareCharacter(project)!)
+  let sawSuspension = false
+  let previous: Partial<Record<CatLeg, Point>> = {}
+  for (const speed of [gaitSpeeds.walk, gaitSpeeds.trot, gaitSpeeds.gallop, 0]) {
+    gait.setSpeed(speed)
+    for (let frame = 0; frame < 300; frame++) {
+      gait.advance(10)
+      const next = gait.sample()
+      sawSuspension ||= speed === gaitSpeeds.gallop && next.contacts.length === 0
+      for (const foot of next.contacts) {
+        if (previous[foot]) assert.deepEqual(next.world[foot], previous[foot])
+        assert.ok(next.residuals[foot]! < 1, `${next.gait} ${foot} residual ${next.residuals[foot]}`)
+      }
+      previous = Object.fromEntries(next.contacts.map(foot => [foot, next.world[foot]]))
+    }
+    assert.equal(gait.speed, speed)
+  }
+  assert.ok(sawSuspension)
+  assert.ok(gait.settled)
+  assert.equal(gait.sample().contacts.length, 4)
+})
+
+test('natural motion is deterministic across tick partitions and persists versioned settings and bindings', () => {
+  const setup = prepareCharacter(project)!
+  const saved = validate(JSON.parse(JSON.stringify({
+    ...project,
+    character: { ...blackCatCharacter, skeleton: setup.definition, bindings: [{ part: 'Head', bones: ['Head'] }] },
+    motion: { ...motionDefaults, seed: 423, transitionMs: 180 },
+  })))
+  const first = new NaturalController(saved, prepareCharacter(saved)!)
+  const second = new NaturalController(saved, prepareCharacter(saved)!)
+  for (const actor of [first, second]) {
+    actor.setSpeed(60)
+    actor.setLook([218, 112])
+  }
+  for (let i = 0; i < 60; i++) first.advance(1000)
+  for (let i = 0; i < 3750; i++) second.advance(16)
+  assert.deepEqual(first.sample(), second.sample())
+  assert.ok(!/NaN|Infinity/.test(svgDocument(project.rig, first.sample().pose)))
+  assert.throws(() => validate({ ...saved, motion: { ...motionDefaults, seed: -1 } }), /运动参数无效/)
+})
+
+test('natural behaviors use actual transitional poses and resume gait after wake, stretch and reach', () => {
+  const actor = new NaturalController(project, prepareCharacter(project)!)
+  assert.ok(actor.play('sleep'))
+  actor.advance(4400)
+  assert.equal(actor.state, 'sleep')
+  const asleep = actor.sample().pose
+  assert.ok(actor.play('wake-stretch'))
+  assert.deepEqual(actor.sample().pose, asleep)
+  let sawStretch = false
+  for (let i = 0; i < 85; i++) {
+    actor.advance(50)
+    sawStretch ||= actor.state === 'idle' && actor.action === 'wake-stretch'
+  }
+  assert.ok(sawStretch)
+  assert.ok(actor.sample().isGait)
+  assert.ok(actor.play('groom'))
+  actor.advance(790)
+  assert.equal(actor.action, 'groom')
+  assert.ok(!actor.sample().motion.contacts.includes('FrontLegNear'))
+  actor.setSpeed(25)
+  actor.advance(2700)
+  assert.equal(actor.state, 'walk')
+})
 
 test('pointer tracking gives the eyes a faster response and yields to authored motion', () => {
  const driver = new Behavior(project)

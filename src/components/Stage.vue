@@ -6,14 +6,14 @@ import { dragTransform, transformPoint, type TransformChannel, type TransformHan
 const props = withDefaults(defineProps<{
  rig: Rig; pose: Pose; selected?: string; clean?: boolean; guides?: boolean; bones?: boolean;
  bg?: string; zoom?: number; tool?: string; ghosts?: Pose[]; reference?: string; referencePose?: string;
- referenceOpacity?: number; label?: string; onlyReference?: boolean; facing?: Facing;
+ referenceOpacity?: number; label?: string; onlyReference?: boolean; facing?: Facing; highlight?: boolean;
 }>(), { selected:'', bg:'checker', zoom:1, tool:'select', referencePose:'stand', referenceOpacity:.46, facing:'right' })
 const emit = defineEmits<{
  select:[part:string]; transformStart:[part:string,channel:TransformChannel]
  transformPreview:[delta:TransformValues]; transformEnd:[]; transformCancel:[]
 }>()
 const transformTool = computed(() => !props.clean && ['position','scale','rotation','pivot'].includes(props.tool))
-const svg = computed(() => drawSvg(props.rig,props.pose,'preview',(props.bones || transformTool.value) && !props.clean ? props.selected : ''))
+const svg = computed(() => drawSvg(props.rig,props.pose,'preview',(props.highlight || props.bones || transformTool.value) && !props.clean ? props.selected : ''))
 const parts = computed(() => geometry(props.rig,props.pose))
 const pivots = computed(() => props.bones && !props.clean ? parts.value.filter(part=>part.visible && !part.clip && part.z<45) : [])
 const selectedGeometry = computed(() => parts.value.find(part=>part.id===props.selected))
@@ -118,6 +118,7 @@ function choose(event:MouseEvent) {
      </template>
      <g v-if="!onlyReference" ref="character" :transform="characterTransform" v-html="svg"/>
      <image v-if="(!clean || onlyReference) && refHref" :x="refBox[0]" :y="refBox[1]" :width="refBox[2]" :height="refBox[3]" :href="refHref" :opacity="referenceOpacity" class="reference-overlay"/>
+     <g v-if="!clean && $slots.overlay" :transform="characterTransform"><slot name="overlay"/></g>
      <g v-if="bones && !clean" class="bone-layer">
       <template v-for="part in pivots" :key="part.id">
        <line v-if="part.parent && pivotById[part.parent]" :x1="pivotById[part.parent][0]" :y1="pivotById[part.parent][1]" :x2="part.pivot[0]" :y2="part.pivot[1]"/>

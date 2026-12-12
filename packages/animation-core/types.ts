@@ -1,3 +1,6 @@
+import type { CharacterDefinition } from './anatomy.ts'
+import type { MotionDefinition } from './gait.ts'
+
 export type Point = [number, number]
 export type Ease = 'linear' | 'in' | 'out' | 'inOut' | 'step'
 export type Blend = 'replace' | 'add'
@@ -50,4 +53,4 @@ export interface Clip {
 export interface State { id: string; name: string; pose: string; clip?: string; layers?: string[] }
 export interface Edge { from: string; to: string; clip?: string; blend: number; condition?: string }
 export interface Graph { initial: string; states: State[]; edges: Edge[] }
-export interface Project { version: 1; rig: Rig; poses: PoseAsset[]; clips: Clip[]; graph: Graph; reference?: string }
+export interface Project { version: 1; rig: Rig; poses: PoseAsset[]; clips: Clip[]; graph: Graph; reference?: string; character?: CharacterDefinition; motion?: MotionDefinition }

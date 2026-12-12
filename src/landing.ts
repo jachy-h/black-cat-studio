@@ -1,5 +1,7 @@
 import { advancePointerTracking, applyPointerTracking, pointerTrackingDefaults, type PointerTrackingFrame } from '../packages/animation-core/pointer-tracking.ts'
 import { Behavior } from '../packages/animation-core/state-machine.ts'
+import { prepareCharacter } from '../packages/animation-core/character.ts'
+import { NaturalController, naturalBehaviors, type NaturalAction } from '../packages/animation-core/natural-controller.ts'
 import { drawSvg, facingTransform, matrixString, type Facing } from '../packages/svg-renderer/index.ts'
 import { watchPointer } from '../packages/svg-renderer/pointer-input.ts'
 import { defaultProject as project } from './project'
@@ -13,6 +15,12 @@ const playback = document.querySelector<HTMLButtonElement>('#playback')!
 const reset = document.querySelector<HTMLButtonElement>('#reset')!
 const faceLeft = document.querySelector<HTMLButtonElement>('#face-left')!
 const tracking = document.querySelector<HTMLButtonElement>('#pointer-tracking')!
+const naturalButton = document.querySelector<HTMLButtonElement>('#natural-mode')!
+const naturalControls = document.querySelector<HTMLElement>('#natural-controls')!
+const naturalSpeed = document.querySelector<HTMLInputElement>('#natural-speed')!
+const naturalBehavior = document.querySelector<HTMLSelectElement>('#natural-behavior')!
+const naturalPlay = document.querySelector<HTMLButtonElement>('#natural-play')!
+const naturalTrack = document.querySelector<SVGPathElement>('#natural-track')!
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-move]')]
 const labels = new Map(buttons.map(button => [button.dataset.move!, button.textContent!.trim()]))
 const states = new Map(project.graph.states.map(state => [state.id, state]))
@@ -28,23 +36,33 @@ let lastSvg = ''
 let facing: Facing = 'right'
 let pointer: ReturnType<typeof watchPointer> | undefined
 let trackingFrame: PointerTrackingFrame | undefined
+let natural: NaturalController | undefined
+const gaitNames: Record<string, string> = { idle: '站立', walk: '慢走', trot: '小跑', gallop: '快跑' }
 
 function paint(pose = actor.sample()) {
-  const markup = drawSvg(project.rig, applyPointerTracking(pose, trackingFrame), 'landing-cat')
+  const naturalFrame = natural?.sample()
+  naturalTrack.toggleAttribute('hidden', !naturalFrame?.isGait || !natural || natural.gait.settled)
+  if (natural) naturalTrack.setAttribute('stroke-dashoffset', String((facing === 'left' ? -1 : 1) * (natural.gait.x % 24)))
+  const markup = drawSvg(project.rig, naturalFrame?.pose ?? applyPointerTracking(pose, trackingFrame), 'landing-cat')
   if (markup !== lastSvg) {
     character.innerHTML = markup
     lastSvg = markup
   }
-  const selected = waiting ?? gesture?.id ?? actor.destination
-  playground.dataset.state = actor.state
-  playground.dataset.destination = actor.destination
+  const selected = naturalFrame ? naturalFrame.action ?? naturalFrame.state : waiting ?? gesture?.id ?? actor.destination
+  playground.dataset.state = naturalFrame?.state ?? actor.state
+  playground.dataset.destination = naturalFrame?.state ?? actor.destination
   playground.dataset.action = selected
   playground.dataset.gesture = gesture?.id ?? ''
-  const label = labels.get(selected) ?? '站立'
+  const label = naturalFrame ? naturalBehaviors.find(item => item.id === naturalFrame.action)?.name ??
+    (natural && natural.gait.targetSpeed === 0 && natural.gait.speed > 0 ? '减速' : gaitNames[selected] ?? labels.get(selected) ?? '站立')
+    : labels.get(selected) ?? '站立'
   const message = frame === undefined ? `${label} · 已暂停` : waiting ? `准备${label}` : label
   if (status.value !== message) {
     status.value = message
-    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.move === selected))
+  }
+  for (const button of buttons) {
+    const pressed = String(!naturalFrame && button.dataset.move === selected)
+    if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed)
   }
 }
 
@@ -62,6 +80,13 @@ function startGesture() {
 function tick(now: number) {
   const elapsed = previousTime === undefined ? 0 : Math.min(100, now - previousTime)
   previousTime = now
+  if (natural) {
+    natural.setLook(pointer?.point(character))
+    natural.advance(elapsed)
+    frame = window.requestAnimationFrame(tick)
+    paint()
+    return
+  }
   actor.advance(elapsed)
   if (gesture) {
     gesture.remaining -= elapsed
@@ -91,6 +116,7 @@ function setPlaying(next: boolean) {
 }
 
 function select(id: string) {
+  if (natural) toggleNatural(false)
   waiting = undefined
   gesture = undefined
   actor.overlayIds = []
@@ -107,6 +133,39 @@ function select(id: string) {
   }
   setPlaying(true)
 }
+
+function toggleNatural(enabled: boolean) {
+  const setup = enabled ? prepareCharacter(project) : undefined
+  natural = setup ? new NaturalController(project, setup) : undefined
+  naturalSpeed.value = '0'
+  naturalButton.setAttribute('aria-pressed', String(Boolean(natural)))
+  naturalControls.hidden = !natural
+  waiting = undefined
+  gesture = undefined
+  actor.overlayIds = []
+  trackingFrame = undefined
+  paint()
+}
+
+function setNaturalSpeed(speed: number) {
+  if (!natural) return
+  naturalSpeed.value = String(speed)
+  natural.setSpeed(speed)
+  setPlaying(true)
+}
+
+naturalButton.disabled = false
+naturalButton.addEventListener('click', () => toggleNatural(!natural))
+naturalSpeed.addEventListener('input', () => setNaturalSpeed(naturalSpeed.valueAsNumber))
+for (const preset of document.querySelectorAll<HTMLButtonElement>('[data-natural-speed]')) {
+  preset.addEventListener('click', () => setNaturalSpeed(Number(preset.dataset.naturalSpeed)))
+}
+for (const behavior of naturalBehaviors) naturalBehavior.add(new Option(behavior.name, behavior.id))
+naturalPlay.addEventListener('click', () => {
+  if (!natural?.play(naturalBehavior.value as NaturalAction)) return
+  naturalSpeed.value = '0'
+  setPlaying(true)
+})
 
 for (const button of buttons) {
   button.disabled = false
@@ -134,6 +193,10 @@ tracking.addEventListener('click', () => {
 })
 reset.disabled = false
 reset.addEventListener('click', () => {
+  if (natural) {
+    toggleNatural(true)
+    return
+  }
   waiting = undefined
   gesture = undefined
   actor.overlayIds = []

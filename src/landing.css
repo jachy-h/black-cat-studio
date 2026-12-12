@@ -21,6 +21,17 @@ button { font: inherit; }
 button:not(:disabled) { cursor: pointer; }
 :where(a, button, [tabindex]):focus-visible { outline: 2px solid #e4a359; outline-offset: 4px; }
 .wrap { width: min(100% - clamp(2.5rem, 9vw, 9rem), 76.5rem); margin-inline: auto; }
+#natural-track { stroke: var(--muted); stroke-dasharray: 3 21; opacity: .38; pointer-events: none; }
+.natural-player { display: grid; justify-items: start; gap: .65rem; margin-top: .85rem; }
+.natural-player button, .natural-player select {
+  min-height: 44px; padding-inline: .7rem; color: var(--text); background: #24271f;
+  border: 1px solid var(--line); border-radius: .3rem; font: inherit; font-size: .84rem;
+}
+.natural-player button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#natural-controls { width: 100%; display: grid; gap: .65rem; }
+.natural-speed { display: flex; align-items: center; gap: .75rem; font-size: .84rem; }
+.natural-speed input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.natural-presets, .natural-behavior { display: flex; flex-wrap: wrap; gap: .37rem; align-items: center; }
 .skip-link { position: absolute; top: .5rem; left: 0; z-index: 2; color: #181a16; background: var(--accent); padding: .8rem 1rem; transform: translateY(-150%); }
 .skip-link:focus { transform: none; }
 

@@ -52,6 +52,10 @@ try {
       assert.ok(await page.locator('#usage-title').isVisible())
       await page.getByRole('button', { name: '跳跃', exact: true }).tap()
       await page.locator('[data-player][data-state=jump]').waitFor()
+      await page.getByRole('button', { name: '自然运动' }).tap()
+      await page.getByRole('button', { name: '小跑', exact: true }).tap()
+      await page.locator('[data-player][data-state=trot]').waitFor()
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth), width)
     }
     await page.close()
   }
@@ -188,6 +192,35 @@ try {
   await page.mouse.move(left, top)
   await page.clock.runFor(1050)
   assert.ok(Math.abs((await poseOffsets()).gaze - resting.gaze) < 0.01, 'disabling settles the gaze even over the canvas')
+
+  await page.getByRole('button', { name: '自然运动' }).click()
+  await page.getByRole('button', { name: '慢走', exact: true }).click()
+  for (let frame = 0; frame < 25; frame++) {
+    await page.clock.runFor(40)
+    const largestInset = await character.evaluate(cat => {
+      const paths = [...cat.querySelectorAll('[data-part="Body"] path, [data-part="FrontLegNear"] path, [data-part="FrontLegFar"] path')]
+      const toCharacter = cat.getCTM().inverse()
+      const shapes = paths.map(path => ({ path, toShape: toCharacter.multiply(path.getCTM()).inverse() }))
+      const edges = []
+      // Sweep the rendered silhouette below the chest, including both layers of the forelegs.
+      for (let y = 176; y <= 185; y++) {
+        for (let x = 198; x >= 155; x -= .25) {
+          if (shapes.some(({ path, toShape }) => path.isPointInFill(new DOMPoint(x, y).matrixTransform(toShape)))) {
+            edges.push(x)
+            break
+          }
+        }
+      }
+      if (edges.length !== 10) throw new Error('Could not sample the chest and foreleg silhouette.')
+      return Math.max(...edges.slice(1).map((x, index) => edges[index] - x))
+    })
+    assert.ok(largestInset <= 1.25, `the slow walk chest has a ${largestInset}px step at sample ${frame}`)
+  }
+  await pause.click()
+  const correctedDrawing = await character.innerHTML()
+  await faceLeft.click()
+  assert.equal(await character.getAttribute('transform'), 'matrix(-1 0 0 1 320 0)')
+  assert.equal(await character.innerHTML(), correctedDrawing, 'mirroring keeps the corrected chest contour')
 
   await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '打开工作台' }).click()
   await page.getByRole('heading', { name: '角色画布' }).waitFor()

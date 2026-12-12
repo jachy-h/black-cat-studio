@@ -1,4 +1,7 @@
 import { project } from 'virtual:black-cat-project'
+import { prepareCharacter } from '../animation-core/character.ts'
+import { motionDefaults } from '../animation-core/gait.ts'
+import { NaturalController, type NaturalAction } from '../animation-core/natural-controller.ts'
 import { advancePointerTracking, applyPointerTracking, pointerTrackingDefaults, type PointerTrackingFrame } from '../animation-core/pointer-tracking.ts'
 import { Behavior } from '../animation-core/state-machine.ts'
 import { multiply } from '../animation-core/transforms.ts'
@@ -12,6 +15,25 @@ export type Facing = 'left' | 'right'
 export interface BlackCatOptions {
   initialState?: string
   facing?: Facing
+}
+
+export interface NaturalBlackCatOptions {
+  facing?: Facing
+  seed?: number
+}
+
+export interface NaturalBlackCat {
+  readonly facing: Facing
+  readonly state: string
+  readonly action: string | undefined
+  readonly speed: number
+  readonly distance: number
+  setFacing(facing: Facing): void
+  setSpeed(pixelsPerSecond: number): void
+  play(action: string): boolean
+  lookAt(point?: [x: number, y: number]): void
+  advance(milliseconds: number): void
+  svg(): string
 }
 
 export interface AnimationEvent {
@@ -179,6 +201,31 @@ function createPlayer({ initialState = project.graph.initial, facing = 'right' }
 
 export function createBlackCat(options: BlackCatOptions = {}): BlackCat {
   return createPlayer(options).player
+}
+
+export function createNaturalBlackCat({ facing = 'right', seed }: NaturalBlackCatOptions = {}): NaturalBlackCat {
+  checkFacing(facing)
+  const setup = prepareCharacter(project)
+  if (!setup) throw new Error('Natural motion requires a character skeleton.')
+  const settings = project.motion ?? motionDefaults
+  const controller = new NaturalController(project, setup, { ...settings, seed: seed ?? settings.seed })
+  let look: [number, number] | undefined
+  function updateLook() {
+    controller.setLook(look && facing === 'left' ? [2 * project.rig.anchor[0] - look[0], look[1]] : look)
+  }
+  return {
+    get facing() { return facing },
+    get state() { return controller.state },
+    get action() { return controller.action },
+    get speed() { return controller.gait.speed },
+    get distance() { return controller.gait.x },
+    setFacing(next) { checkFacing(next); facing = next; updateLook() },
+    setSpeed(value) { controller.setSpeed(value) },
+    play(action) { return controller.play(action as NaturalAction) },
+    lookAt(point) { look = point && [...point]; updateLook() },
+    advance(milliseconds) { controller.advance(milliseconds) },
+    svg() { return svgDocument(project.rig, controller.sample().pose, undefined, facing) },
+  }
 }
 
 export function mountBlackCat(target: Element | string, options: MountOptions = {}): MountedBlackCat {

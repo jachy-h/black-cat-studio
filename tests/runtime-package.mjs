@@ -23,7 +23,7 @@ try {
 
   await writeFile(join(consumer, 'consumer.mjs'), `
     import assert from 'node:assert/strict'
-    import { createBlackCat } from '@jachy/black-cat'
+    import { createBlackCat, createNaturalBlackCat } from '@jachy/black-cat'
     const cat = createBlackCat({ initialState: 'sleep' })
     const other = createBlackCat()
     assert.deepEqual(cat.size, [320,260])
@@ -89,11 +89,27 @@ try {
     assert.equal(cat.play('missing'),false)
     assert.match(cat.error,/missing/)
     assert.throws(()=>cat.advance(Infinity),RangeError)
+    const natural = createNaturalBlackCat({ facing: 'left', seed: 123 })
+    const still = natural.svg()
+    natural.setSpeed(45)
+    natural.advance(1400)
+    assert.equal(natural.state, 'trot')
+    assert.equal(natural.speed, 45)
+    assert.ok(natural.distance > 35)
+    assert.notEqual(natural.svg(), still)
+    assert.ok(natural.svg().includes('matrix(-1 0 0 1 320 0)'))
+    natural.setSpeed(0)
+    natural.advance(1400)
+    assert.equal(natural.state, 'idle')
+    assert.ok(natural.play('groom'))
+    natural.advance(800)
+    assert.equal(natural.action, 'groom')
+    assert.equal(natural.play('unknown'), false)
   `)
   execFileSync(process.execPath, ['consumer.mjs'], { cwd: consumer, stdio: 'inherit' })
 
   await writeFile(join(consumer, 'consumer.ts'), `
-    import { createBlackCat, mountBlackCat, type AttachmentPoint, type Facing, type MountedBlackCat, type PointerTrackingOptions } from '@jachy/black-cat'
+    import { createBlackCat, createNaturalBlackCat, mountBlackCat, type AttachmentPoint, type Facing, type MountedBlackCat, type NaturalBlackCat, type PointerTrackingOptions } from '@jachy/black-cat'
     const facing: Facing = 'left'
     const pointerTracking: PointerTrackingOptions = { scope: 'window', eyes: 1 }
     const cat: MountedBlackCat = mountBlackCat('#cat', { facing, pointerTracking })
@@ -110,6 +126,10 @@ try {
     const point: AttachmentPoint = player.getAttachmentPoint('ground')
     const drawing = document.createElement('canvas').getContext('2d')
     if (point.visible) drawing?.transform(...point.matrix)
+    const natural: NaturalBlackCat = createNaturalBlackCat({ seed: 20, facing })
+    natural.lookAt([200, 100])
+    natural.setSpeed(25)
+    natural.advance(16)
   `)
   execFileSync(process.execPath, [
     fileURLToPath(new URL('node_modules/typescript/bin/tsc', root)), '--noEmit', '--strict', '--target', 'ES2022',

@@ -107,3 +107,18 @@ const svg = cat.svg()
 `cat.size` 和 `cat.anchor` 提供固定画布尺寸和角色锚点。角色、动作及过渡统一在 Black Cat Studio 中维护，使用方通过升级依赖获取更新。
 
 `cat.getAttachmentPoint(name)` 返回当前帧的 `{ matrix, visible }`。矩阵的六个值与 SVG 的 `matrix(a b c d x y)` 顺序相同，坐标与 `cat.svg()` 共用画布。仅当 `visible` 为真时绘制道具。可把矩阵用于 SVG 的 `transform`，也可以传给 Canvas 2D 的 `ctx.transform(...matrix)`。
+
+## 自然运动
+
+`createNaturalBlackCat` 提供独立的 SVG 播放实例。应用推进毫秒时间并读取 SVG，通过 `distance` 获得累计的角色位移，可用于移动角色或滚动场景。
+
+```ts
+import { createNaturalBlackCat } from '@jachy/black-cat'
+
+const cat = createNaturalBlackCat({ facing: 'right', seed: 291 })
+cat.setSpeed(45)
+cat.advance(16.67)
+const svg = cat.svg()
+```
+
+速度单位为母版像素每秒，慢走、小跑和快跑的试玩速度分别为 25、45、77。调用 `setSpeed(0)` 可减速停下。`play()` 可接收 `sit`、`lie`、`sleep`、`jump`、`wake-stretch`、`reach`、`groom`、`startle` 和 `observe`。`lookAt([x, y])` 使用当前朝向的 SVG 视口坐标，调用 `lookAt()` 可清除目标。

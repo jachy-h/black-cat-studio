@@ -39,6 +39,7 @@
                 <div class="stage-art">
                   <div class="floor" aria-hidden="true"></div>
                   <svg id="cat" viewBox="0 0 320 260" role="img" aria-label="金色眼睛的墨黑小猫">
+                    <path id="natural-track" d="M 66 209 H 254" hidden />
                     <g id="cat-character">
                       <image href="/assets/character/black-cat.svg" width="320" height="260" />
                     </g>
@@ -73,6 +74,22 @@
                 <button data-move="tail-swing" aria-pressed="false" disabled>摇尾巴</button>
                 <button data-move="look-around" aria-pressed="false" disabled>四处看</button>
                 <button data-move="head-tilt" aria-pressed="false" disabled>歪头</button>
+              </div>
+              <div class="natural-player">
+                <button type="button" id="natural-mode" aria-pressed="false" aria-controls="natural-controls" disabled>自然运动</button>
+                <div id="natural-controls" hidden>
+                  <label class="natural-speed">移动速度 <input id="natural-speed" type="range" min="0" max="88" value="0" step="1" /></label>
+                  <div class="natural-presets" role="group" aria-label="步态">
+                    <button type="button" data-natural-speed="25">慢走</button>
+                    <button type="button" data-natural-speed="45">小跑</button>
+                    <button type="button" data-natural-speed="77">快跑</button>
+                    <button type="button" data-natural-speed="0">停下</button>
+                  </div>
+                  <div class="natural-behavior">
+                    <select id="natural-behavior" aria-label="自然动作"></select>
+                    <button type="button" id="natural-play">演示</button>
+                  </div>
+                </div>
               </div>
               <noscript><p class="no-script">启用 JavaScript 后可以试玩动作。</p></noscript>
             </div>

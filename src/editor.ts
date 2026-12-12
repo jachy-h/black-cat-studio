@@ -47,7 +47,7 @@ export function useEditor() {
  const time=ref(0), fps=ref(24), speed=ref(1), playing=ref(false)
  const overlayIds=ref<string[]>([])
  const notice=ref(''), dirty=ref(false)
- const mode = ref<'editor'|'reference'|'graph'|'lab'>('editor')
+ const mode = ref<'editor'|'reference'|'rig'|'graph'|'lab'|'motion'>('editor')
  let toastTimer: ReturnType<typeof setTimeout>
  let handle=0, last=0, elapsed=0
  const clip=computed(()=>project.value.clips.find(c=>c.id===asset.value))
@@ -349,7 +349,12 @@ export function useEditor() {
  }
  function replaceProject(value:Project) {
    const updated=validate(value)
-   commit(draft=>{Object.assign(draft,updated);draft.reference=updated.reference})
+   commit(draft=>{
+     Object.assign(draft, updated)
+     draft.reference=updated.reference
+     draft.character=updated.character
+     draft.motion=updated.motion
+   })
    repair()
  }
  function importData(value:Project|Clip|PoseAsset|Project['graph']) {

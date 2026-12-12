@@ -1,4 +1,8 @@
 import { applyLayers, resolvePose } from '../packages/animation-core/sampling.ts'
+import { validateAnatomy } from '../packages/animation-core/anatomy.ts'
+import { catSkeleton, compileSkeleton } from '../packages/animation-core/skeleton.ts'
+import { compileSkin } from '../packages/animation-core/skinning.ts'
+import { validateMotion } from '../packages/animation-core/gait.ts'
 import { svgDocument } from '../packages/svg-renderer/index.ts'
 import type { Clip, Pose, Project, Rig, Value, Channel } from '../packages/animation-core/types'
 
@@ -38,6 +42,17 @@ export function validate(project: Project) {
       parent = rig.parts.find(p => p.id === parent)?.parent
     }
   }
+  if (project.character !== undefined) {
+    assert(project.character?.version === 1, '角色定义版本无效。')
+    validateAnatomy(project.character.anatomy, rig)
+    const definition = project.character.skeleton ?? catSkeleton(rig, project.character.anatomy)
+    const skeleton = definition && compileSkeleton(definition)
+    if (project.character.bindings !== undefined) {
+      assert(skeleton && Array.isArray(project.character.bindings), '角色绑定缺少有效骨架。')
+      compileSkin(rig, skeleton!, project.character.bindings)
+    }
+  }
+  if (project.motion !== undefined) validateMotion(project.motion)
   for (const asset of poses) {
     assert(validId(asset.id) && typeof asset.name === 'string', '姿态标识无效。')
     for (const [part, patch] of Object.entries(asset.parts)) {

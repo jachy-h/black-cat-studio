@@ -8,7 +8,7 @@ import {watchPointer} from '../../packages/svg-renderer/pointer-input'
 import Stage from './Stage.vue'
 import Icon from './Icon.vue'
 const props=defineProps<{project:Project;mode:'graph'|'lab'}>()
-const emit=defineEmits<{change:[from:string,to:string,data:Pick<Edge,'clip'|'condition'|'blend'>]}>()
+const emit=defineEmits<{change:[from:string,to:string,data:Pick<Edge,'clip'|'condition'|'blend'>];natural:[]}>()
 const graph=computed(()=>props.project.graph)
 const from=ref(graph.value.initial), to=ref(graph.value.states.find(s=>s.id==='run')?.id??from.value)
 const conditionTest=ref('')
@@ -166,7 +166,7 @@ const hot=(edge:Edge)=>[...route.value,...(props.mode==='graph'&&!route.value.le
  </main>
  <main v-else class="secondary-view">
   <section class="secondary-main lab-main">
-   <div class="secondary-heading"><Icon name="spark" :size="21"/><div><h1>行为实验场</h1><p>连续触发动作，观察转场、中断和表情叠加。</p></div></div>
+   <div class="secondary-heading"><Icon name="spark" :size="21"/><div><h1>行为实验场</h1><p>连续触发动作，观察转场、中断和表情叠加。</p></div><button class="text-btn outlined" @click="emit('natural')">自然运动</button></div>
    <div class="lab-stage"><Stage ref="labStage" :rig="project.rig" :pose="pose" :facing="facing" :guides="true"/></div>
    <div class="graph-readout"><span>当前状态</span><strong>{{show(current)}}</strong><template v-if="next"><Icon name="arrow" :size="14"/><strong>{{show(next)}}</strong></template><span class="heading-divider"/><span>最近状态</span><strong>{{stateLog.join(' → ')||show(current)}}</strong></div>
    <div v-if="error" class="inline-error" role="alert">{{error}}</div>
